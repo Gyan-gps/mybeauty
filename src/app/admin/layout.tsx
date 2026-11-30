@@ -1,12 +1,10 @@
-export const metadata = { title: 'Salon dashboard', robots: { index: false, follow: false } };
-export default function Layout({ children }: {
+import { AdminShell } from '@/components/admin/AdminShell';
 
+export const metadata = {
+  title: 'Salon dashboard',
+  robots: { index: false, follow: false }
+};
 
-
-  children: React.ReactNode;
-}) {
-
-
-
-  return children;
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <AdminShell>{children}</AdminShell>;
 }

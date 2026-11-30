@@ -1,12 +1,13 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
 
-
-
-
   poweredByHeader: false,
 
-
+  async redirects() {
+    return [
+      { source: '/admin', destination: '/admin/appointments', permanent: false }
+    ];
+  },
 
   async headers() {
 

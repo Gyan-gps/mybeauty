@@ -61,12 +61,12 @@ export function Chrome() {
         </button>
       </div>
     </header>
-    {!path.startsWith('/admin') && <nav className="mobile-bottom" aria-label="Mobile navigation">
+    <nav className="mobile-bottom" aria-label="Mobile navigation">
       <Link className={path === '/' ? 'active' : ''} href="/"><Home size={19} />Home</Link>
       <Link className={path === '/services' ? 'active' : ''} href="/services"><Scissors size={19} />Services</Link>
       <Link className={path === '/book' ? 'active' : ''} href="/book"><CalendarDays size={19} />Book a visit</Link>
       <Link className={path === '/profile' ? 'active' : ''} href="/profile"><UserRound size={19} />Profile</Link>
-    </nav>}
+    </nav>
   </>;
 }
 export function Footer() {
