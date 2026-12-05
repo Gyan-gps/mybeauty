@@ -1,7 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { StylistsPanel } from '@/components/admin/modules/StylistsPanel';
-
-export default function StylistsPage() {
-  return <StylistsPanel />;
+export default function StylistsRedirect() {
+  redirect('/admin/staff');
 }

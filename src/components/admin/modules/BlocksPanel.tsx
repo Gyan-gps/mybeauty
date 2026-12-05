@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { localDate, timeLabel } from '@/lib/booking';
 import { useAdmin } from '../AdminDataProvider';
+import { PageHeading } from '../ui';
 
 export function BlocksPanel() {
   const { data, busy, action } = useAdmin();
@@ -20,55 +21,107 @@ export function BlocksPanel() {
 
   if (!data) return null;
 
+  const blocks = data.schedules.flatMap(s => s.reservations
+    .filter(r => r.kind === 'block')
+    .map(r => ({
+      ...r,
+      date: s.date,
+      stylistId: s.stylistId,
+      stylistName: data.stylists.find(st => st.id === s.stylistId)?.name || 'Staff'
+    })));
+
   return <>
-    <h3>Keep some time free</h3>
-    <p className="muted">Block a meeting, a walk-in, or a little extra breathing room.</p>
-    <form
-      className="panel block-form"
-      onSubmit={e => {
-        e.preventDefault();
-        action('admin/blocks', block);
-      }}
-    >
-      <label>Stylist<select
-        value={block.stylistId}
-        onChange={e => setBlock({ ...block, stylistId: e.target.value })}
-        required
+    <PageHeading
+      eyebrow="Protect the calendar"
+      title="Blocked times"
+      description="Hold time for walk-ins, breaks, or anything that should stay off the book."
+    />
+
+    <div className="sa-panel">
+      <div className="sa-panel-head">
+        <h2>Block a slot</h2>
+      </div>
+      <form
+        className="sa-form-grid"
+        onSubmit={e => {
+          e.preventDefault();
+          action('admin/blocks', block);
+        }}
       >
-        <option value="">Select stylist</option>
-        {data.stylists.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-      </select></label>
-      <label>Date<input
-        type="date"
-        min={localDate()}
-        required
-        value={block.date}
-        onChange={e => setBlock({ ...block, date: e.target.value })}
-      /></label>
-      <label>From<input
-        type="time"
-        required
-        value={block.start}
-        onChange={e => setBlock({ ...block, start: e.target.value })}
-      /></label>
-      <label>Until<input
-        type="time"
-        required
-        value={block.end}
-        onChange={e => setBlock({ ...block, end: e.target.value })}
-      /></label>
-      <button className="button" disabled={busy}>Block time</button>
-    </form>
-    <div className="admin-card-grid">
-      {data.schedules.flatMap(s => s.reservations.filter(r => r.kind === 'block').map(r => <article className="panel" key={r.id}>
-        <h3>{data.stylists.find(st => st.id === s.stylistId)?.name}</h3>
-        <p>{s.date} · {timeLabel(r.start)} – {timeLabel(r.end)}</p>
-        <button
-          className="text-link"
-          disabled={busy}
-          onClick={() => action('admin/blocks', { id: r.id, date: s.date, stylistId: s.stylistId }, 'DELETE')}
-        >Remove block</button>
-      </article>))}
+        <div className="sa-field full">
+          <label>Staff member</label>
+          <select
+            value={block.stylistId}
+            onChange={e => setBlock({ ...block, stylistId: e.target.value })}
+            required
+          >
+            <option value="">Select staff</option>
+            {data.stylists.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </div>
+        <div className="sa-field">
+          <label>Date</label>
+          <input
+            type="date"
+            min={localDate()}
+            required
+            value={block.date}
+            onChange={e => setBlock({ ...block, date: e.target.value })}
+          />
+        </div>
+        <div className="sa-field">
+          <label>From</label>
+          <input
+            type="time"
+            required
+            value={block.start}
+            onChange={e => setBlock({ ...block, start: e.target.value })}
+          />
+        </div>
+        <div className="sa-field">
+          <label>Until</label>
+          <input
+            type="time"
+            required
+            value={block.end}
+            onChange={e => setBlock({ ...block, end: e.target.value })}
+          />
+        </div>
+        <button className="sa-btn" disabled={busy} style={{ gridColumn: '1 / -1' }}>Block time</button>
+      </form>
+    </div>
+
+    <div className="sa-panel">
+      <div className="sa-panel-head">
+        <h2>Current blocks</h2>
+      </div>
+      <div className="sa-table-wrap">
+        <table className="sa-table">
+          <thead>
+            <tr>
+              <th>Staff</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {blocks.length ? blocks.map(b => <tr key={b.id}>
+              <td><b>{b.stylistName}</b></td>
+              <td>{b.date}</td>
+              <td>{timeLabel(b.start)} – {timeLabel(b.end)}</td>
+              <td>
+                <button
+                  type="button"
+                  className="sa-link-btn"
+                  disabled={busy}
+                  onClick={() => action('admin/blocks', { id: b.id, date: b.date, stylistId: b.stylistId }, 'DELETE')}
+                >Remove</button>
+              </td>
+            </tr>) : <tr><td colSpan={4}><div className="sa-empty-note">No blocked times yet.</div></td></tr>}
+          </tbody>
+        </table>
+      </div>
     </div>
   </>;
 }

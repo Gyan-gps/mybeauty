@@ -23,7 +23,7 @@ export function StylistEditorModal({
   return <div className="modal-backdrop">
     <section className="modal panel" role="dialog" aria-modal="true" aria-labelledby="stylist-title">
       <div className="section-heading compact">
-        <h2 id="stylist-title">Stylist <em>schedule.</em></h2>
+        <h2 id="stylist-title">Staff <em>schedule.</em></h2>
         <button aria-label="Close stylist editor" className="icon-button" onClick={onClose}>×</button>
       </div>
       <form
@@ -46,7 +46,7 @@ export function StylistEditorModal({
           type="checkbox"
           checked={stylist.active}
           onChange={e => onChange({ ...stylist, active: e.target.checked })}
-        />Active stylist</label>
+        />Active staff member</label>
         <h3>Services offered</h3>
         <div className="checkbox-grid">
           {data.services.map(s => <label className="consent" key={s.id}>
@@ -137,7 +137,7 @@ export function StylistEditorModal({
         <p className="fine-print">Schedule changes affect new availability. Existing confirmed appointments remain reserved.</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="button full" disabled={busy}>
-          {busy ? 'Saving…' : 'Save stylist'}
+          {busy ? 'Saving…' : 'Save staff member'}
         </button>
       </form>
     </section>

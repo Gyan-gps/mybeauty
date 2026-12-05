@@ -1,7 +1,8 @@
 import { AdminShell } from '@/components/admin/AdminShell';
+import './admin.css';
 
 export const metadata = {
-  title: 'Salon dashboard',
+  title: 'Salon admin',
   robots: { index: false, follow: false }
 };
 

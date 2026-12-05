@@ -1,5 +1,7 @@
-import { redirect } from 'next/navigation';
+'use client';
 
-export default function AdminIndex() {
-  redirect('/admin/appointments');
+import { DashboardPanel } from '@/components/admin/modules/DashboardPanel';
+
+export default function AdminDashboardPage() {
+  return <DashboardPanel />;
 }

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 
 :root {
   --bg: #101210;
@@ -1837,159 +1837,13 @@ td small {
   text-align: center;
 }
 
-.admin-app {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 100dvh;
-  background:
-    radial-gradient(ellipse 80% 50% at 0% 0%, rgba(214, 183, 125, 0.06), transparent 55%),
-    var(--bg);
-}
-
-.admin-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  border-right: 1px solid var(--border);
-  background: var(--panel);
-  padding: 22px 16px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.admin-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-
-.admin-brand strong {
-  display: block;
-  font-size: 15px;
-  letter-spacing: 0.01em;
-}
-
-.admin-brand small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 2px;
-}
-
-.admin-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.admin-nav-group-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px 8px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.admin-nav-group-toggle svg {
-  transition: transform 0.2s ease;
-}
-
-.admin-nav-group-toggle svg.is-open {
-  transform: rotate(180deg);
-}
-
-.admin-nav ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.admin-nav a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 13px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.admin-nav a:hover {
-  color: var(--ink);
-  background: var(--panel2);
-}
-
-.admin-nav a.active {
-  color: var(--ink);
-  background: var(--panel2);
-  box-shadow: inset 2px 0 0 var(--gold);
-}
-
-.admin-nav a svg {
-  color: var(--gold);
-  flex-shrink: 0;
-}
-
-.admin-sidebar-backdrop {
-  display: none;
-}
-
-.admin-main {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.admin-topbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 28px 4% 8px;
-  border-bottom: 1px solid transparent;
-}
-
-.admin-topbar-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.admin-topbar h1 {
-  font-family: var(--serif);
-  font-size: clamp(32px, 4vw, 48px);
-  font-weight: 400;
-  line-height: 1.15;
-  margin: 6px 0 0;
-}
-
-.admin-menu-toggle {
-  display: none;
-  margin-top: 8px;
-}
-
-.admin-content {
-  padding: 24px 4% 60px;
-  max-width: 1240px;
-  width: 100%;
-}
+/* Salon admin layout styles live in src/app/admin/admin.css */
 
 .admin-card-grid {
   display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 18px;
-  margin-top: 25px;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 18px;
 }
 
 .admin-card-grid h3 {
@@ -2284,9 +2138,6 @@ td small {
   }
   .page-wrap {
     padding-inline: 5%;
-  }
-  .admin-card-grid {
-    grid-template-columns: 1fr 1fr;
   }
   .stat-card {
     padding: 18px;
@@ -2841,50 +2692,6 @@ td small {
   }
   .stat-card svg {
     width: 16px;
-  }
-  .admin-app {
-    grid-template-columns: 1fr;
-  }
-  .admin-sidebar {
-    position: fixed;
-    z-index: 50;
-    left: 0;
-    top: 0;
-    width: min(280px, 86vw);
-    transform: translateX(-105%);
-    transition: transform 0.22s ease;
-  }
-  .admin-sidebar.is-open {
-    transform: translateX(0);
-  }
-  .admin-sidebar-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: rgba(0, 0, 0, 0.55);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease;
-  }
-  .admin-sidebar-backdrop.is-open {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .admin-menu-toggle {
-    display: inline-flex;
-  }
-  .admin-topbar {
-    padding: 20px 5% 4px;
-  }
-  .admin-topbar h1 {
-    font-size: 34px;
-  }
-  .admin-content {
-    padding: 18px 5% 50px;
-  }
-  .admin-card-grid {
-    grid-template-columns: 1fr;
   }
   .block-form {
     grid-template-columns: 1fr 1fr;

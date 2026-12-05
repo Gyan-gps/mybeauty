@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loading } from '@/components/Loading';
 import { AdminDataProvider, useAdmin } from './AdminDataProvider';
 import { AdminHeader } from './AdminHeader';
@@ -8,8 +8,14 @@ import { AdminLogin } from './AdminLogin';
 import { AdminSidebar } from './AdminSidebar';
 
 function AdminShellInner({ children }: { children: React.ReactNode }) {
-  const { loading, authenticated, data, error, message, load } = useAdmin();
+  const { loading, authenticated, data, error, message, setMessage, load } = useAdmin();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(''), 2300);
+    return () => clearTimeout(timer);
+  }, [message, setMessage]);
 
   if (loading) {
     return <div className="admin-boot">
@@ -27,20 +33,22 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   }
 
   return <div className="admin-app">
-    <div
-      className={`admin-sidebar-backdrop${mobileOpen ? ' is-open' : ''}`}
-      onClick={() => setMobileOpen(false)}
-      aria-hidden={!mobileOpen}
-    />
-    <AdminSidebar mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
-    <div className="admin-main">
-      <AdminHeader onMenu={() => setMobileOpen(true)} />
-      <div className="admin-content">
-        {error && <p className="error" role="alert">{error}</p>}
-        {message && <p className="notice" role="status">{message}</p>}
-        {children}
-      </div>
+    <div className="sa-layout">
+      <div
+        className={`sa-sidebar-backdrop${mobileOpen ? ' is-open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden={!mobileOpen}
+      />
+      <AdminSidebar mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
+      <main className="sa-main">
+        <AdminHeader onMenu={() => setMobileOpen(true)} />
+        <div className="sa-content">
+          {error && <p className="error" role="alert">{error}</p>}
+          {children}
+        </div>
+      </main>
     </div>
+    <div className={`sa-toast${message ? ' is-show' : ''}`} role="status">{message}</div>
   </div>;
 }
 

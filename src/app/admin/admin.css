@@ -1,0 +1,822 @@
+/* Exact salon-admin layout from reference HTML, themed to MyBeauty dark/gold */
+
+.admin-app {
+  --sa-primary: var(--gold);
+  --sa-primary-hover: #e6c992;
+  --sa-primary-light: color-mix(in srgb, var(--gold) 14%, var(--panel2));
+  --sa-ink: var(--ink);
+  --sa-muted: var(--muted);
+  --sa-line: var(--border);
+  --sa-bg: var(--bg);
+  --sa-surface: var(--panel);
+  --sa-surface-2: var(--panel2);
+  --sa-green: #a9d7ba;
+  --sa-green-bg: #30584555;
+  --sa-orange: #d6b77d;
+  --sa-orange-bg: #ae792e33;
+  --sa-red: #d5ae98;
+  --sa-red-bg: #68453755;
+  --sa-accent-text: #171b13;
+  min-height: 100dvh;
+  background: var(--sa-bg);
+  font: 14px var(--sans);
+  color: var(--sa-ink);
+  position: relative;
+}
+
+.admin-app .sa-layout {
+  min-height: 100dvh;
+}
+
+.admin-app .sa-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 245px;
+  background: var(--sa-surface);
+  border-right: 1px solid var(--sa-line);
+  padding: 23px 16px;
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  transition: .2s;
+  transform: translateX(-100%);
+  box-shadow: 0 10px 35px #0006;
+}
+
+.admin-app .sa-sidebar.is-open {
+  transform: translateX(0);
+}
+
+.admin-app .sa-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #0000008c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.admin-app .sa-sidebar-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.admin-app .sa-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 9px 28px;
+  font-family: var(--sans);
+  font-size: inherit;
+  letter-spacing: normal;
+  white-space: normal;
+  line-height: inherit;
+  font-weight: inherit;
+}
+
+.admin-app .sa-brand-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--sa-primary);
+  color: var(--sa-accent-text);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font: 700 22px Georgia, serif;
+  margin: 0;
+  transform: none;
+}
+
+.admin-app .sa-brand b {
+  font: 700 21px var(--serif);
+  letter-spacing: -.5px;
+  display: block;
+}
+
+.admin-app .sa-brand b span {
+  color: var(--sa-primary);
+}
+
+.admin-app .sa-brand small {
+  display: block;
+  color: var(--sa-muted);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.admin-app .sa-nav-title {
+  padding: 12px 11px 8px;
+  color: #8b9084;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.admin-app .sa-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-app .sa-nav a {
+  height: 41px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  text-decoration: none;
+  color: #a2a69b;
+  border-radius: 9px;
+  font-weight: 500;
+  box-shadow: none;
+  background: transparent;
+}
+
+.admin-app .sa-nav a:hover,
+.admin-app .sa-nav a.active {
+  background: var(--sa-primary-light);
+  color: var(--sa-primary);
+}
+
+.admin-app .sa-nav svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.admin-app .sa-sidebar-note {
+  margin-top: auto;
+  background: var(--sa-surface-2);
+  border-radius: 12px;
+  padding: 13px;
+  color: var(--sa-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.admin-app .sa-sidebar-note b {
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid var(--sa-line);
+  margin-top: 15px;
+  padding: 16px 7px 0;
+}
+
+.admin-app .sa-avatar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sa-primary-light);
+  color: var(--sa-primary);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.admin-app .sa-profile b {
+  display: block;
+  font-size: 11px;
+}
+
+.admin-app .sa-profile small {
+  color: var(--sa-muted);
+  font-size: 10px;
+}
+
+.admin-app .sa-profile-logout {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--sa-muted);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px;
+}
+
+.admin-app .sa-main {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+.admin-app .sa-topbar {
+  height: 59px;
+  background: var(--sa-surface);
+  border-bottom: 1px solid var(--sa-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.admin-app .sa-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-app .sa-breadcrumb {
+  font-size: 12px;
+  color: var(--sa-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-app .sa-breadcrumb b {
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-top-right {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.admin-app .sa-salon-label {
+  font-size: 10px;
+  color: var(--sa-muted);
+  background: var(--sa-surface-2);
+  border: 1px solid var(--sa-line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  white-space: nowrap;
+}
+
+.admin-app .sa-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sa-line);
+  background: var(--sa-surface-2);
+  color: var(--sa-ink);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  flex-shrink: 0;
+  padding: 0;
+  min-height: 0;
+  gap: 0;
+  transform: none;
+  box-shadow: none;
+}
+
+.admin-app .sa-content {
+  max-width: 1450px;
+  padding: 21px 13px 45px;
+  margin: auto;
+}
+
+.admin-app .sa-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.admin-app .sa-eyebrow {
+  font-size: 10px;
+  color: var(--sa-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  margin-bottom: 6px;
+  display: block;
+  gap: 0;
+}
+
+.admin-app .sa-heading h1 {
+  font: 700 24px var(--serif);
+  margin: 0;
+  letter-spacing: -.5px;
+  line-height: 1.15;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-heading p {
+  color: var(--sa-muted);
+  font-size: 12px;
+  margin: 6px 0 0;
+  line-height: 1.55;
+}
+
+.admin-app .sa-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--sa-primary);
+  color: var(--sa-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  line-height: 1.4;
+  transform: none;
+  box-shadow: none;
+}
+
+.admin-app .sa-btn:hover:not(:disabled) {
+  background: var(--sa-primary-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.admin-app .sa-btn-light {
+  border: 1px solid var(--sa-line);
+  background: var(--sa-surface);
+  color: var(--sa-muted);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  gap: 0;
+  transform: none;
+  box-shadow: none;
+}
+
+.admin-app .sa-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.admin-app .sa-stat:last-child {
+  grid-column: 1 / -1;
+}
+
+.admin-app .sa-stat,
+.admin-app .sa-panel {
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: 11px;
+}
+
+.admin-app .sa-stat {
+  padding: 16px 18px;
+}
+
+.admin-app .sa-stat span {
+  font-size: 11px;
+  color: var(--sa-muted);
+}
+
+.admin-app .sa-stat strong {
+  display: block;
+  font: 700 24px var(--serif);
+  margin: 9px 0 4px;
+  line-height: 1.1;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-stat small {
+  font-size: 10px;
+  color: var(--sa-muted);
+}
+
+.admin-app .sa-panel {
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.admin-app .sa-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--sa-line);
+}
+
+.admin-app .sa-panel-head h2 {
+  font: 700 16px var(--serif);
+  margin: 0;
+  letter-spacing: -.3px;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-panel-head p {
+  font-size: 10px;
+  color: var(--sa-muted);
+  margin: 4px 0 0;
+}
+
+.admin-app .sa-table-wrap {
+  overflow: auto;
+}
+
+.admin-app .sa-table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  font-size: inherit;
+  text-align: left;
+}
+
+.admin-app .sa-table th {
+  text-align: left;
+  font-size: 9px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: #8b9084;
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--sa-line);
+  font-weight: 700;
+}
+
+.admin-app .sa-table td {
+  font-size: 11px;
+  padding: 13px 17px;
+  border-bottom: 1px solid var(--sa-line);
+  color: var(--sa-muted);
+  vertical-align: middle;
+}
+
+.admin-app .sa-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-app .sa-table td b {
+  color: var(--sa-ink);
+  font-weight: 600;
+}
+
+.admin-app .sa-table td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--sa-muted);
+}
+
+.admin-app .sa-pill {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: capitalize;
+  border: 0;
+  line-height: 1.4;
+}
+
+.admin-app .sa-pill.green {
+  background: var(--sa-green-bg);
+  color: var(--sa-green);
+}
+
+.admin-app .sa-pill.orange {
+  background: var(--sa-orange-bg);
+  color: var(--sa-orange);
+}
+
+.admin-app .sa-pill.red {
+  background: var(--sa-red-bg);
+  color: var(--sa-red);
+}
+
+.admin-app .sa-pill.purple {
+  background: var(--sa-primary-light);
+  color: var(--sa-primary);
+}
+
+.admin-app .sa-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.admin-app .sa-schedule {
+  padding: 4px 18px;
+}
+
+.admin-app .sa-schedule-row {
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--sa-line);
+}
+
+.admin-app .sa-schedule-row:last-child {
+  border: 0;
+}
+
+.admin-app .sa-schedule-time {
+  font-size: 10px;
+  color: var(--sa-muted);
+}
+
+.admin-app .sa-schedule-row b {
+  font-size: 11px;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-schedule-row small {
+  display: block;
+  color: var(--sa-muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.admin-app .sa-quick-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 15px 18px;
+}
+
+.admin-app .sa-quick-link {
+  background: var(--sa-surface-2);
+  border: 1px solid var(--sa-line);
+  border-radius: 9px;
+  padding: 13px;
+  text-align: left;
+  color: var(--sa-ink);
+  min-height: 0;
+  gap: 0;
+  transform: none;
+  box-shadow: none;
+  display: block;
+}
+
+.admin-app .sa-quick-link span {
+  font-size: 17px;
+  display: block;
+  margin-bottom: 8px;
+  color: var(--sa-primary);
+}
+
+.admin-app .sa-quick-link b {
+  font-size: 11px;
+  display: block;
+}
+
+.admin-app .sa-quick-link small {
+  display: block;
+  font-size: 9px;
+  color: var(--sa-muted);
+  margin-top: 4px;
+}
+
+.admin-app .sa-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 13px;
+  padding: 18px;
+}
+
+.admin-app .sa-field {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-app .sa-field.full {
+  grid-column: auto;
+}
+
+.admin-app .sa-field label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sa-muted);
+}
+
+.admin-app .sa-field input,
+.admin-app .sa-field select,
+.admin-app .sa-field textarea,
+.admin-app .sa-panel-head select {
+  border: 1px solid var(--sa-line);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 11px;
+  background: var(--sa-bg);
+  outline: none;
+  width: 100%;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-panel-head select {
+  width: auto;
+  padding: 9px 12px;
+}
+
+.admin-app .sa-field input:focus,
+.admin-app .sa-field select:focus,
+.admin-app .sa-field textarea:focus {
+  border-color: color-mix(in srgb, var(--sa-primary) 55%, var(--sa-line));
+}
+
+.admin-app .sa-empty-note {
+  padding: 30px;
+  text-align: center;
+  color: var(--sa-muted);
+  font-size: 12px;
+}
+
+.admin-app .sa-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: #000000b0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.admin-app .sa-modal {
+  background: var(--sa-surface);
+  width: min(450px, 100%);
+  border-radius: 13px;
+  padding: 21px;
+  border: 1px solid var(--sa-line);
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 20px 100px #0008;
+}
+
+.admin-app .sa-modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.admin-app .sa-modal-top h2 {
+  font: 700 20px var(--serif);
+  margin: 0;
+  letter-spacing: -.4px;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-close {
+  border: 0;
+  background: var(--sa-surface-2);
+  border-radius: 7px;
+  width: 29px;
+  height: 29px;
+  font-size: 18px;
+  color: var(--sa-muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 0;
+}
+
+.admin-app .sa-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.admin-app .sa-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  left: auto;
+  background: #f1eee5;
+  color: #171b13;
+  padding: 11px 15px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: .2s;
+  z-index: 70;
+  pointer-events: none;
+  max-width: min(90vw, 280px);
+}
+
+.admin-app .sa-toast.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.admin-app .sa-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-app .sa-table-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--sa-primary);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0;
+  min-height: 0;
+}
+
+.admin-app .sa-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--sa-primary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0;
+  min-height: 0;
+}
+
+@media (min-width: 651px) {
+  .admin-app .sa-sidebar {
+    transform: none;
+    width: 235px;
+    box-shadow: none;
+  }
+
+  .admin-app .sa-sidebar-backdrop {
+    display: none;
+  }
+
+  .admin-app .sa-main {
+    margin-left: 235px;
+  }
+
+  .admin-app .sa-menu-btn {
+    display: none;
+  }
+
+  .admin-app .sa-topbar {
+    height: 65px;
+    padding: 0 30px;
+  }
+
+  .admin-app .sa-content {
+    padding: 28px 30px 45px;
+  }
+
+  .admin-app .sa-heading {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .admin-app .sa-heading h1 {
+    font-size: 27px;
+  }
+
+  .admin-app .sa-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .admin-app .sa-stat:last-child {
+    grid-column: auto;
+  }
+
+  .admin-app .sa-dashboard-grid {
+    grid-template-columns: 1.3fr 1fr;
+  }
+
+  .admin-app .sa-quick-links {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .admin-app .sa-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-app .sa-field.full {
+    grid-column: 1 / -1;
+  }
+
+  .admin-app .sa-salon-label {
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 901px) {
+  .admin-app .sa-sidebar {
+    width: 235px;
+  }
+
+  .admin-app .sa-main {
+    margin-left: 235px;
+  }
+}
