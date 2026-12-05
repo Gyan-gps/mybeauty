@@ -40,7 +40,11 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       }
       setAuthenticated(true);
       const d = await api<AdminData>('admin/data');
-      setData(d);
+      setData({
+        ...d,
+        expenses: d.expenses || [],
+        settings: d.settings
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -83,7 +87,17 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     setMessage('');
     try {
       await api(path, { method, body: JSON.stringify(body) });
-      setMessage('Changes saved.');
+      const messages: Record<string, string> = {
+        'admin/appointments': 'Appointment added',
+        'admin/customers': 'Customer added',
+        'admin/expenses': method === 'DELETE' ? 'Expense removed' : 'Expense recorded',
+        'admin/settings': 'Salon details saved',
+        'admin/services': 'Service saved',
+        'admin/stylists': 'Staff member saved',
+        'admin/blocks': method === 'DELETE' ? 'Block removed' : 'Time blocked',
+        appointments: 'Appointment updated'
+      };
+      setMessage(messages[path] || 'Changes saved.');
       await load();
       return true;
     } catch (e) {

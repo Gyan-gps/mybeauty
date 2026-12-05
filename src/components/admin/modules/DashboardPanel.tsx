@@ -24,7 +24,7 @@ function todayLabel() {
 }
 
 export function DashboardPanel() {
-  const { data, setMessage } = useAdmin();
+  const { data } = useAdmin();
   const [open, setOpen] = useState(false);
   if (!data) return null;
 
@@ -145,10 +145,6 @@ export function DashboardPanel() {
       </div>
     </div>
 
-    <AppointmentCreateModal
-      open={open}
-      onClose={() => setOpen(false)}
-      onSaved={() => setMessage('Appointment noted. Customers still book online for live slots.')}
-    />
+    <AppointmentCreateModal open={open} onClose={() => setOpen(false)} />
   </>;
 }

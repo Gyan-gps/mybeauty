@@ -6,18 +6,18 @@ import { useAdmin } from './AdminDataProvider';
 
 export function AppointmentCreateModal({
   open,
-  onClose,
-  onSaved
+  onClose
 }: {
   open: boolean;
   onClose: () => void;
   onSaved?: () => void;
 }) {
-  const { data } = useAdmin();
+  const { data, action, busy } = useAdmin();
   const [form, setForm] = useState({
-    customer: '',
+    customerName: '',
+    mobile: '',
     serviceId: '',
-    staffId: '',
+    stylistId: '',
     date: localDate(),
     time: ''
   });
@@ -27,11 +27,26 @@ export function AppointmentCreateModal({
   const services = data.services.filter(s => s.active);
   const staff = data.stylists.filter(s => s.active);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const ok = await action('admin/appointments', {
+      customerName: form.customerName.trim(),
+      mobile: form.mobile.trim(),
+      serviceId: form.serviceId,
+      stylistId: form.stylistId,
+      date: form.date,
+      time: form.time
+    });
+    if (!ok) return;
+    setForm({
+      customerName: '',
+      mobile: '',
+      serviceId: '',
+      stylistId: '',
+      date: localDate(),
+      time: ''
+    });
     onClose();
-    setForm({ customer: '', serviceId: '', staffId: '', date: localDate(), time: '' });
-    onSaved?.();
   };
 
   return <div className="sa-modal-bg" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -47,8 +62,17 @@ export function AppointmentCreateModal({
             <input
               required
               placeholder="Enter customer name"
-              value={form.customer}
-              onChange={e => setForm({ ...form, customer: e.target.value })}
+              value={form.customerName}
+              onChange={e => setForm({ ...form, customerName: e.target.value })}
+            />
+          </div>
+          <div className="sa-field full">
+            <label>Phone number</label>
+            <input
+              required
+              placeholder="+91 98765 43210"
+              value={form.mobile}
+              onChange={e => setForm({ ...form, mobile: e.target.value })}
             />
           </div>
           <div className="sa-field">
@@ -66,8 +90,8 @@ export function AppointmentCreateModal({
             <label>Staff member</label>
             <select
               required
-              value={form.staffId}
-              onChange={e => setForm({ ...form, staffId: e.target.value })}
+              value={form.stylistId}
+              onChange={e => setForm({ ...form, stylistId: e.target.value })}
             >
               <option value="">Select staff</option>
               {staff.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -94,7 +118,9 @@ export function AppointmentCreateModal({
         </div>
         <div className="sa-modal-actions">
           <button type="button" className="sa-btn-light" onClick={onClose}>Cancel</button>
-          <button className="sa-btn" type="submit">Save appointment</button>
+          <button className="sa-btn" type="submit" disabled={busy}>
+            {busy ? 'Saving…' : 'Save appointment'}
+          </button>
         </div>
       </form>
     </div>

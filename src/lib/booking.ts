@@ -12,6 +12,14 @@ export const slotInstant = (date: string, start: number) => new Date(`${date}T${
 export const timeLabel = (value: number) => new Date(`2000-01-01T${clock(value)}:00`).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 export const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: salon.currency, maximumFractionDigits: 0 }).format(value);
 export const localDate = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: salon.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+/** Normalize common Indian mobile formats to E.164 (+91…). */
+export function normalizeMobile(raw: string) {
+  let value = raw.trim().replace(/[\s()-]/g, '');
+  if (/^\d{10}$/.test(value)) value = `+91${value}`;
+  else if (/^91\d{10}$/.test(value)) value = `+${value}`;
+  else if (/^0\d{10}$/.test(value)) value = `+91${value.slice(1)}`;
+  return value;
+}
 export function validDate(date: string, now = new Date()) {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;

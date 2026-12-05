@@ -1,4 +1,4 @@
-import type { Appointment, Customer, Service, Stylist, Schedule } from '@/lib/types';
+import type { Appointment, Customer, Expense, SalonSettings, Service, Stylist, Schedule } from '@/lib/types';
 
 export type AdminData = {
   appointments: Appointment[];
@@ -6,6 +6,8 @@ export type AdminData = {
   services: Service[];
   stylists: Stylist[];
   schedules: Schedule[];
+  expenses: Expense[];
+  settings: SalonSettings;
 };
 
 export const blankService: Service = {
@@ -15,7 +17,9 @@ export const blankService: Service = {
   description: '',
   price: 450,
   duration: 30,
-  active: true
+  active: true,
+  images: [],
+  createdAt: undefined
 };
 
 export const blankStylist: Stylist = {
@@ -28,7 +32,11 @@ export const blankStylist: Stylist = {
   start: '10:00',
   end: '20:00',
   breaks: [{ start: '14:00', end: '14:30' }],
-  daysOff: []
+  daysOff: [],
+  image: '',
+  phone: '',
+  joinedAt: '',
+  createdAt: undefined
 };
 
 export type AppointmentAction = {

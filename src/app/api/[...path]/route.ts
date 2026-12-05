@@ -4,12 +4,12 @@ import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { database, catalog } from '@/lib/db';
 import { ApiError, digest, hash, login, logout, rateLimit, requireSession, same, session } from '@/lib/auth';
-import { availableSlots, minutes, totals, validDate, slotInstant } from '@/lib/booking';
+import { availableSlots, minutes, normalizeMobile, totals, validDate, slotInstant } from '@/lib/booking';
 import { salon, SALON_NAME } from '@/lib/config';
-import type { Appointment, Customer, Service, Stylist } from '@/lib/types';
+import type { Appointment, Customer, Expense, SalonSettings, Service, Stylist } from '@/lib/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-const mobile = z.string().trim().transform(v => v.replace(/[\s()-]/g, '')).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, 'Include a country code, e.g. +91.'));
+const mobile = z.string().trim().transform(v => normalizeMobile(v)).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, 'Include a country code, e.g. +91.'));
 const customerSchema = z.object({
   name: z.string().trim().min(2).max(80),
   mobile,
@@ -23,6 +23,48 @@ const bookingSchema = z.object({
   customer: customerSchema
 });
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const imageData = z.string().max(700_000).refine(
+  v => !v || v.startsWith('data:image/') || /^https?:\/\//i.test(v),
+  'Image must be a photo upload or image URL.'
+);
+const adminCustomerSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  mobile,
+  email: z.email().trim().toLowerCase().max(254)
+});
+const adminAppointmentSchema = z.object({
+  customerName: z.string().trim().min(2).max(80),
+  mobile,
+  serviceId: z.string().min(1),
+  stylistId: z.string().min(1),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  time
+});
+const expenseSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  category: z.enum(['Products', 'Rent', 'Bills', 'Salary', 'Other']),
+  amount: z.number().min(1).max(10000000),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+});
+const settingsSchema = z.object({
+  salonName: z.string().trim().min(2).max(120),
+  ownerName: z.string().trim().min(2).max(80),
+  phone: z.string().trim().max(40),
+  email: z.union([z.literal(''), z.email().trim().toLowerCase().max(254)]),
+  opening: time,
+  closing: time,
+  address: z.string().trim().max(300)
+}).refine(s => minutes(s.opening) < minutes(s.closing), 'Closing time must be after opening time.');
+const defaultSettings = (): Omit<SalonSettings, 'updatedAt'> => ({
+  id: 'salon',
+  salonName: `${SALON_NAME} Salon`,
+  ownerName: 'Salon owner',
+  phone: salon.phone || '',
+  email: salon.email || '',
+  opening: '09:00',
+  closing: '20:00',
+  address: salon.address || ''
+});
 const serviceSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().trim().min(2).max(80),
@@ -30,7 +72,9 @@ const serviceSchema = z.object({
   description: z.string().max(300),
   price: z.number().min(0).max(100000),
   duration: z.number().int().min(15).max(480).multipleOf(15),
-  active: z.boolean()
+  active: z.boolean(),
+  images: z.array(imageData).max(6).optional(),
+  createdAt: z.union([z.string(), z.number(), z.date()]).optional()
 });
 const stylistSchema = z.object({
   id: z.string().min(1).max(80),
@@ -42,12 +86,16 @@ const stylistSchema = z.object({
   start: time,
   end: time,
   breaks: z.array(z.object({ start: time, end: time })).max(10),
-  daysOff: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(366)
+  daysOff: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(366),
+  image: z.union([z.literal(''), imageData]).optional(),
+  phone: z.string().trim().max(40).optional(),
+  joinedAt: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
+  createdAt: z.union([z.string(), z.number(), z.date()]).optional()
 }).refine(s => minutes(s.start) < minutes(s.end) && s.breaks.every(b => minutes(b.start) < minutes(b.end) && minutes(b.start) >= minutes(s.start) && minutes(b.end) <= minutes(s.end)), 'Check working hours and breaks.');
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 async function body(req: NextRequest) {
   const raw = await req.text();
-  if (raw.length > 20000) throw new ApiError('Request is too large.', 413);
+  if (raw.length > 2_500_000) throw new ApiError('Request is too large.', 413);
   try {
     return JSON.parse(raw);
   } catch {
@@ -231,7 +279,7 @@ async function route(req: NextRequest, { params }: {
       try {
 
         if (!user) {
-          user = { id: randomUUID(), ...v.customer, emailVerified: false, createdAt: new Date() };
+          user = { id: randomUUID(), ...v.customer, emailVerified: false, createdAt: new Date(Date.now()) };
           try {
             await d.users.insertOne(user);
             createdUser = true;
@@ -255,7 +303,7 @@ async function route(req: NextRequest, { params }: {
           status: 'confirmed',
           paymentStatus: 'unpaid',
           customerName: user.name,
-          createdAt: new Date()
+          createdAt: new Date(Date.now())
         };
         await d.appointments.insertOne(appointment);
         saved = true;
@@ -316,13 +364,145 @@ async function route(req: NextRequest, { params }: {
       const d = await database();
 
       if (method === 'GET' && path === 'admin/data') {
-        const [appointments, users, services, stylists, schedules] = await Promise.all([d.appointments.find({}, { projection: { _id: 0 } }).sort({ date: -1, start: 1 }).limit(1000).toArray(), d.users.find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(1000).toArray(), d.services.find({}, { projection: { _id: 0 } }).toArray(), d.stylists.find({}, { projection: { _id: 0 } }).toArray(), d.schedules.find({ 'reservations.kind': 'block' }, { projection: { _id: 0 } }).toArray()]);
-        return json({ appointments, users, services, stylists, schedules });
+        const [appointments, users, services, stylists, schedules, expenses, settingsDoc] = await Promise.all([
+          d.appointments.find({}, { projection: { _id: 0 } }).sort({ date: -1, start: 1 }).limit(1000).toArray(),
+          d.users.find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(1000).toArray(),
+          d.services.find({}, { projection: { _id: 0 } }).toArray(),
+          d.stylists.find({}, { projection: { _id: 0 } }).toArray(),
+          d.schedules.find({ 'reservations.kind': 'block' }, { projection: { _id: 0 } }).toArray(),
+          d.expenses.find({}, { projection: { _id: 0 } }).sort({ date: -1, createdAt: -1 }).limit(500).toArray(),
+          d.settings.findOne({ id: 'salon' }, { projection: { _id: 0 } })
+        ]);
+        return json({
+          appointments,
+          users,
+          services,
+          stylists,
+          schedules,
+          expenses,
+          settings: settingsDoc || { ...defaultSettings(), updatedAt: new Date(0) }
+        });
+      }
+
+      if (method === 'POST' && path === 'admin/customers') {
+        const v = adminCustomerSchema.parse(await body(req));
+        const existing = await d.users.findOne({ mobile: v.mobile });
+        if (existing) throw new ApiError('A customer with this mobile number already exists.', 409);
+        const user: Customer = {
+          id: randomUUID(),
+          name: v.name,
+          mobile: v.mobile,
+          email: v.email,
+          emailVerified: false,
+          createdAt: new Date(Date.now())
+        };
+        await d.users.insertOne(user);
+        return json({ user }, 201);
+      }
+
+      if (method === 'POST' && path === 'admin/appointments') {
+        const v = adminAppointmentSchema.parse(await body(req));
+        if (!validDate(v.date)) throw new ApiError('Choose a valid booking date.');
+
+        const start = minutes(v.time);
+        const [service, stylist, schedule] = await Promise.all([
+          d.services.findOne({ id: v.serviceId, active: true }, { projection: { _id: 0 } }),
+          d.stylists.findOne({ id: v.stylistId, active: true }),
+          d.schedules.findOne({ stylistId: v.stylistId, date: v.date })
+        ]);
+
+        if (!service || !stylist) throw new ApiError('Choose a valid service and staff member.');
+        if (!stylist.serviceIds.includes(service.id)) throw new ApiError('This staff member does not offer that service.');
+
+        const duration = service.duration;
+        const end = start + duration;
+        const reservations = schedule?.reservations || [];
+        const day = new Date(`${v.date}T12:00:00${salon.offset}`).getUTCDay();
+
+        if (
+          stylist.daysOff.includes(v.date)
+          || !stylist.weekdays.includes(day)
+          || start < minutes(stylist.start)
+          || end > minutes(stylist.end)
+          || stylist.breaks.some(b => start < minutes(b.end) && end > minutes(b.start))
+          || reservations.some(r => start < r.end && end > r.start)
+        ) throw new ApiError('This time is unavailable. Choose another slot.', 409);
+
+        let user: Customer | null = await d.users.findOne({ mobile: v.mobile });
+        let createdUser = false;
+        if (!user) {
+          const created: Customer = {
+            id: randomUUID(),
+            name: v.customerName,
+            mobile: v.mobile,
+            email: '',
+            emailVerified: false,
+            createdAt: new Date(Date.now())
+          };
+          try {
+            await d.users.insertOne(created);
+            user = created;
+            createdUser = true;
+          } catch (e) {
+            if (e && typeof e === 'object' && 'code' in e && e.code === 11000) {
+              user = await d.users.findOne({ mobile: v.mobile });
+              if (!user) throw new ApiError('Could not create customer.', 409);
+            } else throw e;
+          }
+        } else if (user.name !== v.customerName) {
+          await d.users.updateOne({ id: user.id }, { $set: { name: v.customerName } });
+          user = { ...user, name: v.customerName };
+        }
+
+        if (!user) throw new ApiError('Could not create customer.', 409);
+
+        const id = randomUUID();
+        let saved = false;
+        try {
+          await reserve(stylist.id, v.date, start, end, id);
+          const appointment: Appointment = {
+            id,
+            userId: user.id,
+            stylistId: stylist.id,
+            stylistName: stylist.name,
+            date: v.date,
+            start,
+            end,
+            services: [service],
+            total: service.price,
+            duration,
+            status: 'confirmed',
+            paymentStatus: 'unpaid',
+            customerName: v.customerName,
+          createdAt: new Date(Date.now())
+        };
+        await d.appointments.insertOne(appointment);
+        saved = true;
+        return json({ appointment }, 201);
+        } catch (e) {
+          if (!saved) {
+            await release(stylist.id, v.date, id);
+            if (createdUser && user) await d.users.deleteOne({ id: user.id });
+          }
+          throw e;
+        }
       }
 
       if (method === 'POST' && path === 'admin/services') {
         const v = serviceSchema.parse(await body(req));
-        await d.services.updateOne({ id: v.id }, { $set: v }, { upsert: true });
+        const now = new Date(Date.now());
+        const existing = await d.services.findOne({ id: v.id }, { projection: { createdAt: 1 } });
+        await d.services.updateOne(
+          { id: v.id },
+          {
+            $set: {
+              ...v,
+              images: v.images || [],
+              createdAt: existing?.createdAt || (v.createdAt ? new Date(v.createdAt) : now)
+            }
+          },
+          { upsert: true }
+        );
         return json({ ok: true });
       }
 
@@ -330,7 +510,21 @@ async function route(req: NextRequest, { params }: {
         const v = stylistSchema.parse(await body(req));
         const count = await d.services.countDocuments({ id: { $in: v.serviceIds } });
         if (count !== v.serviceIds.length) throw new ApiError('Choose valid services.');
-        await d.stylists.updateOne({ id: v.id }, { $set: v }, { upsert: true });
+        const now = new Date(Date.now());
+        const existing = await d.stylists.findOne({ id: v.id }, { projection: { createdAt: 1 } });
+        await d.stylists.updateOne(
+          { id: v.id },
+          {
+            $set: {
+              ...v,
+              image: v.image || '',
+              phone: v.phone || '',
+              joinedAt: v.joinedAt || new Date(Date.now()).toISOString().slice(0, 10),
+              createdAt: existing?.createdAt || (v.createdAt ? new Date(v.createdAt) : now)
+            }
+          },
+          { upsert: true }
+        );
         return json({ ok: true });
       }
 
@@ -345,6 +539,35 @@ async function route(req: NextRequest, { params }: {
         const v = z.object({ stylistId: z.string(), date: z.string(), id: z.string() }).parse(await body(req));
         await d.schedules.updateOne({ stylistId: v.stylistId, date: v.date }, { $pull: { reservations: { id: v.id, kind: 'block' } } });
         return json({ ok: true });
+      }
+
+      if (method === 'POST' && path === 'admin/expenses') {
+        const v = expenseSchema.parse(await body(req));
+        const expense: Expense = {
+          id: randomUUID(),
+          ...v,
+          createdAt: new Date(Date.now())
+        };
+        await d.expenses.insertOne(expense);
+        return json({ expense }, 201);
+      }
+
+      if (method === 'DELETE' && path === 'admin/expenses') {
+        const v = z.object({ id: z.string().min(1) }).parse(await body(req));
+        const result = await d.expenses.deleteOne({ id: v.id });
+        if (!result.deletedCount) throw new ApiError('Expense not found.', 404);
+        return json({ ok: true });
+      }
+
+      if (method === 'POST' && path === 'admin/settings') {
+        const v = settingsSchema.parse(await body(req));
+        const settings: SalonSettings = {
+          id: 'salon',
+          ...v,
+          updatedAt: new Date(Date.now())
+        };
+        await d.settings.updateOne({ id: 'salon' }, { $set: settings }, { upsert: true });
+        return json({ settings });
       }
 
     }

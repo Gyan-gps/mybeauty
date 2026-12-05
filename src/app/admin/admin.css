@@ -820,3 +820,196 @@
     margin-left: 235px;
   }
 }
+
+.admin-app .sa-optional {
+  font-weight: 500;
+  color: #8b9084;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.admin-app .sa-image-row,
+.admin-app .sa-image-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-app .sa-image-preview,
+.admin-app .sa-avatar-img,
+.admin-app .sa-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--sa-line);
+  background: var(--sa-surface-2);
+}
+
+.admin-app .sa-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.admin-app .sa-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.admin-app .sa-thumb-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-app .sa-person-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-app .sa-file-label {
+  cursor: pointer;
+}
+
+.admin-app .sa-image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.admin-app .sa-image-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--sa-line);
+  background: var(--sa-surface-2);
+}
+
+.admin-app .sa-image-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-app .sa-image-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: #000a;
+  color: #fff;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 0;
+}
+
+/* Image fields also appear inside legacy editor modal markup */
+.modal .sa-field,
+.editor-form .sa-field {
+  display: grid;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.modal .sa-optional,
+.editor-form .sa-optional {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.modal .sa-image-row,
+.modal .sa-image-actions,
+.editor-form .sa-image-row,
+.editor-form .sa-image-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal .sa-image-preview,
+.editor-form .sa-image-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.modal .sa-image-grid,
+.editor-form .sa-image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal .sa-image-tile,
+.editor-form .sa-image-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.modal .sa-image-tile img,
+.editor-form .sa-image-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal .sa-image-remove,
+.editor-form .sa-image-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: #000a;
+  color: #fff;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 0;
+}
+
+.modal .sa-btn-light,
+.editor-form .sa-btn-light {
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
+.modal .sa-link-btn,
+.editor-form .sa-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0;
+  min-height: 0;
+}

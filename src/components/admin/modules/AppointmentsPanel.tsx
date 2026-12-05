@@ -9,7 +9,7 @@ import type { AppointmentAction } from '../types';
 import { PageHeading, StatusPill } from '../ui';
 
 export function AppointmentsPanel() {
-  const { data, busy, setMessage } = useAdmin();
+  const { data, busy } = useAdmin();
   const [filter, setFilter] = useState('all');
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<AppointmentAction | null>(null);
@@ -82,11 +82,7 @@ export function AppointmentsPanel() {
       </div>
     </div>
 
-    <AppointmentCreateModal
-      open={open}
-      onClose={() => setOpen(false)}
-      onSaved={() => setMessage('Appointment noted. Customers still book online for live slots.')}
-    />
+    <AppointmentCreateModal open={open} onClose={() => setOpen(false)} />
     <AppointmentStatusModal pending={pending} onClose={() => setPending(null)} />
   </>;
 }

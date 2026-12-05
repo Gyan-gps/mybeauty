@@ -1,31 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { localDate, money } from '@/lib/booking';
 import { useAdmin } from '../AdminDataProvider';
 import { PageHeading } from '../ui';
 
-type Expense = {
-  id: string;
-  name: string;
-  category: string;
-  amount: number;
-  date: string;
-};
-
-const STORAGE_KEY = 'mybeauty.admin.expenses';
-const categories = ['Products', 'Rent', 'Bills', 'Salary', 'Other'];
-
-function loadExpenses(): Expense[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as Expense[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+const categories = ['Products', 'Rent', 'Bills', 'Salary', 'Other'] as const;
 
 function monthKey(date: string) {
   return date.slice(0, 7);
@@ -41,8 +21,7 @@ function dateLabel(d: string) {
 }
 
 export function ExpensesPanel() {
-  const { setMessage } = useAdmin();
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const { data, action, busy } = useAdmin();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -51,15 +30,7 @@ export function ExpensesPanel() {
     date: localDate()
   });
 
-  useEffect(() => {
-    setExpenses(loadExpenses());
-  }, []);
-
-  const persist = (next: Expense[]) => {
-    setExpenses(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  };
-
+  const expenses = data?.expenses || [];
   const thisMonth = monthKey(localDate());
   const monthly = useMemo(
     () => expenses.filter(e => monthKey(e.date) === thisMonth),
@@ -68,20 +39,21 @@ export function ExpensesPanel() {
   const monthlyTotal = monthly.reduce((sum, e) => sum + e.amount, 0);
   const last = expenses[0];
 
-  const submit = (e: FormEvent) => {
+  if (!data) return null;
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const amount = Number(form.amount);
     if (!form.name.trim() || !amount || amount < 1) return;
-    persist([{
-      id: crypto.randomUUID(),
+    const ok = await action('admin/expenses', {
       name: form.name.trim(),
       category: form.category,
       amount,
       date: form.date || localDate()
-    }, ...expenses]);
+    });
+    if (!ok) return;
     setForm({ name: '', category: 'Products', amount: '', date: localDate() });
     setOpen(false);
-    setMessage('Expense recorded');
   };
 
   return <>
@@ -122,6 +94,7 @@ export function ExpensesPanel() {
               <th>Category</th>
               <th>Date</th>
               <th>Amount</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -130,7 +103,15 @@ export function ExpensesPanel() {
               <td>{exp.category}</td>
               <td>{dateLabel(exp.date)}</td>
               <td>{money(exp.amount)}</td>
-            </tr>) : <tr><td colSpan={4}><div className="sa-empty-note">No expenses recorded yet.</div></td></tr>}
+              <td>
+                <button
+                  type="button"
+                  className="sa-link-btn"
+                  disabled={busy}
+                  onClick={() => action('admin/expenses', { id: exp.id }, 'DELETE')}
+                >Remove</button>
+              </td>
+            </tr>) : <tr><td colSpan={5}><div className="sa-empty-note">No expenses recorded yet.</div></td></tr>}
           </tbody>
         </table>
       </div>
@@ -180,7 +161,9 @@ export function ExpensesPanel() {
           </div>
           <div className="sa-modal-actions">
             <button type="button" className="sa-btn-light" onClick={() => setOpen(false)}>Cancel</button>
-            <button className="sa-btn" type="submit">Save expense</button>
+            <button className="sa-btn" type="submit" disabled={busy}>
+              {busy ? 'Saving…' : 'Save expense'}
+            </button>
           </div>
         </form>
       </div>

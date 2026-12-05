@@ -1,17 +1,25 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { localDate } from '@/lib/booking';
 import type { Stylist } from '@/lib/types';
 import { useAdmin } from '../AdminDataProvider';
+import { StaffImageField } from '../ImageFields';
 import { StylistEditorModal } from '../StylistEditorModal';
 import { blankStylist } from '../types';
 import { PageHeading, StatusPill } from '../ui';
 
 export function StylistsPanel() {
-  const { data, action, busy, setMessage } = useAdmin();
+  const { data, action, busy } = useAdmin();
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<Stylist | null>(null);
-  const [form, setForm] = useState({ name: '', role: '', phone: '', joining: '' });
+  const [form, setForm] = useState({
+    name: '',
+    role: '',
+    phone: '',
+    joining: localDate(new Date(Date.now())),
+    image: ''
+  });
 
   if (!data) return null;
 
@@ -19,17 +27,27 @@ export function StylistsPanel() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const now = Date.now();
     const stylist: Stylist = {
       ...blankStylist,
       id: crypto.randomUUID(),
       name: form.name.trim(),
       title: form.role.trim() || 'Staff',
+      phone: form.phone.trim(),
+      image: form.image || '',
+      joinedAt: form.joining || localDate(new Date(now)),
+      createdAt: new Date(now),
       serviceIds: data.services.filter(s => s.active).map(s => s.id)
     };
     if (await action('admin/stylists', stylist)) {
       setOpen(false);
-      setForm({ name: '', role: '', phone: '', joining: '' });
-      setMessage('Staff member added');
+      setForm({
+        name: '',
+        role: '',
+        phone: '',
+        joining: localDate(new Date(Date.now())),
+        image: ''
+      });
     }
   };
 
@@ -38,7 +56,10 @@ export function StylistsPanel() {
       eyebrow="Your team"
       title="Staff"
       description="Add employees and assign them to customer appointments."
-      action={<button type="button" className="sa-btn" onClick={() => setOpen(true)}>＋ Add staff member</button>}
+      action={<button type="button" className="sa-btn" onClick={() => {
+        setForm(f => ({ ...f, joining: localDate(new Date(Date.now())) }));
+        setOpen(true);
+      }}>＋ Add staff member</button>}
     />
 
     <div className="sa-stats">
@@ -77,7 +98,12 @@ export function StylistsPanel() {
           </thead>
           <tbody>
             {data.stylists.map(s => <tr key={s.id}>
-              <td><b>{s.name}</b></td>
+              <td>
+                <div className="sa-person-cell">
+                  {s.image ? <img src={s.image} alt="" className="sa-avatar-img" /> : <span className="sa-avatar">{s.name[0]}</span>}
+                  <b>{s.name}</b>
+                </div>
+              </td>
               <td>{s.title}</td>
               <td>{s.start} – {s.end}</td>
               <td>{s.serviceIds.length}</td>
@@ -133,6 +159,10 @@ export function StylistsPanel() {
                 onChange={e => setForm({ ...form, joining: e.target.value })}
               />
             </div>
+            <StaffImageField
+              value={form.image}
+              onChange={image => setForm({ ...form, image })}
+            />
           </div>
           <div className="sa-modal-actions">
             <button type="button" className="sa-btn-light" onClick={() => setOpen(false)}>Cancel</button>

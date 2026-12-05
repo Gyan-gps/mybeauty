@@ -1,6 +1,6 @@
 import { MongoClient } from 'mongodb';
 import { defaultServices, defaultStylist } from './defaults';
-import type { Appointment, Customer, Service, Stylist, Schedule } from './types';
+import type { Appointment, Customer, Expense, SalonSettings, Service, Stylist, Schedule } from './types';
 let clientPromise: Promise<MongoClient> | undefined; let indexes: Promise<unknown> | undefined;
 export async function database() {
 
@@ -22,7 +22,9 @@ export async function database() {
     db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), db.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true }),
     db.collection('otps').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), db.collection('otps').createIndex({ mobile: 1 }, { unique: true }),
     db.collection('limits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), db.collection('limits').createIndex({ key: 1 }, { unique: true }),
-    db.collection('services').createIndex({ id: 1 }, { unique: true }), db.collection('stylists').createIndex({ id: 1 }, { unique: true })
+    db.collection('services').createIndex({ id: 1 }, { unique: true }), db.collection('stylists').createIndex({ id: 1 }, { unique: true }),
+    db.collection('expenses').createIndex({ id: 1 }, { unique: true }), db.collection('expenses').createIndex({ date: -1 }),
+    db.collection('settings').createIndex({ id: 1 }, { unique: true })
   ]).catch(e => {
     indexes = undefined;
     throw e;
@@ -37,7 +39,9 @@ export async function database() {
     appointments: db.collection<Appointment>('appointments'),
     services: db.collection<Service>('services'),
     stylists: db.collection<Stylist>('stylists'),
-    schedules: db.collection<Schedule>('schedules')
+    schedules: db.collection<Schedule>('schedules'),
+    expenses: db.collection<Expense>('expenses'),
+    settings: db.collection<SalonSettings>('settings')
   };
 }
 export async function catalog() {

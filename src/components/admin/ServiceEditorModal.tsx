@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { categories } from '@/lib/config';
 import type { Service } from '@/lib/types';
 import { useAdmin } from './AdminDataProvider';
+import { ServiceImagesField } from './ImageFields';
 import { useModalFocus } from './useModalFocus';
 
 export function ServiceEditorModal({
@@ -31,7 +32,10 @@ export function ServiceEditorModal({
         className="editor-form"
         onSubmit={async e => {
           e.preventDefault();
-          if (await action('admin/services', service)) onClose();
+          if (await action('admin/services', {
+            ...service,
+            images: service.images || []
+          })) onClose();
         }}
       >
         <label>Name<input
@@ -67,6 +71,10 @@ export function ServiceEditorModal({
             onChange={e => onChange({ ...service, duration: Number(e.target.value) })}
           /></label>
         </div>
+        <ServiceImagesField
+          values={service.images || []}
+          onChange={images => onChange({ ...service, images })}
+        />
         <label className="consent"><input
           type="checkbox"
           checked={service.active}

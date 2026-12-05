@@ -5,19 +5,27 @@ import { money } from '@/lib/booking';
 import { categories } from '@/lib/config';
 import type { Service } from '@/lib/types';
 import { useAdmin } from '../AdminDataProvider';
+import { ServiceImagesField } from '../ImageFields';
 import { ServiceEditorModal } from '../ServiceEditorModal';
 import { blankService } from '../types';
 import { PageHeading } from '../ui';
 
 export function ServicesPanel() {
-  const { data, action, busy, setMessage } = useAdmin();
+  const { data, action, busy } = useAdmin();
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<Service | null>(null);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<{
+    name: string;
+    category: string;
+    duration: string;
+    price: string;
+    images: string[];
+  }>({
     name: '',
     category: categories[0],
     duration: '30 min',
-    price: ''
+    price: '',
+    images: []
   });
 
   if (!data) return null;
@@ -31,12 +39,13 @@ export function ServicesPanel() {
       name: form.name.trim(),
       category: form.category,
       duration,
-      price: Number(form.price) || 0
+      price: Number(form.price) || 0,
+      images: form.images,
+      createdAt: new Date(Date.now())
     };
     if (await action('admin/services', service)) {
       setOpen(false);
-      setForm({ name: '', category: categories[0], duration: '30 min', price: '' });
-      setMessage('Service added');
+      setForm({ name: '', category: categories[0], duration: '30 min', price: '', images: [] });
     }
   };
 
@@ -60,6 +69,7 @@ export function ServicesPanel() {
               <th>Category</th>
               <th>Duration</th>
               <th>Price</th>
+              <th>Images</th>
               <th></th>
             </tr>
           </thead>
@@ -70,7 +80,14 @@ export function ServicesPanel() {
               <td>{s.duration} min</td>
               <td>{money(s.price)}</td>
               <td>
-                <button type="button" className="sa-link-btn" onClick={() => setEditor(s)}>Edit</button>
+                <div className="sa-thumb-row">
+                  {(s.images || []).slice(0, 3).map((src, i) => <img key={i} src={src} alt="" className="sa-thumb" />)}
+                  {(s.images?.length || 0) > 3 ? <span>+{(s.images?.length || 0) - 3}</span> : null}
+                  {!s.images?.length ? '—' : null}
+                </div>
+              </td>
+              <td>
+                <button type="button" className="sa-link-btn" onClick={() => setEditor({ ...s, images: s.images || [] })}>Edit</button>
               </td>
             </tr>)}
           </tbody>
@@ -115,6 +132,10 @@ export function ServicesPanel() {
                 onChange={e => setForm({ ...form, price: e.target.value })}
               />
             </div>
+            <ServiceImagesField
+              values={form.images}
+              onChange={images => setForm({ ...form, images })}
+            />
           </div>
           <div className="sa-modal-actions">
             <button type="button" className="sa-btn-light" onClick={() => setOpen(false)}>Cancel</button>

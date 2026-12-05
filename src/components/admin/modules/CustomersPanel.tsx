@@ -16,11 +16,11 @@ function visitLabel(createdAt: Date, dates: string[]) {
 }
 
 export function CustomersPanel() {
-  const { data, setMessage } = useAdmin();
+  const { data, action, busy } = useAdmin();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [localRows, setLocalRows] = useState<{ name: string; phone: string }[]>([]);
+  const [email, setEmail] = useState('');
 
   if (!data) return null;
 
@@ -30,13 +30,17 @@ export function CustomersPanel() {
     return acc;
   }, {});
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setLocalRows(rows => [...rows, { name: name.trim(), phone: phone.trim() }]);
+    if (!await action('admin/customers', {
+      name: name.trim(),
+      mobile: phone.trim(),
+      email: email.trim().toLowerCase()
+    })) return;
     setName('');
     setPhone('');
+    setEmail('');
     setOpen(false);
-    setMessage('Customer added');
   };
 
   return <>
@@ -58,28 +62,23 @@ export function CustomersPanel() {
             <tr>
               <th>Name</th>
               <th>Phone number</th>
+              <th>Email</th>
               <th>Last visit</th>
               <th>Total visits</th>
             </tr>
           </thead>
           <tbody>
-            {data.users.map(u => {
+            {data.users.length ? data.users.map(u => {
               const visits = visitsByUser[u.id] || [];
               return <tr key={u.id}>
                 <td><b>{u.name}</b></td>
                 <td>{u.mobile}</td>
+                <td>{u.email || '—'}</td>
                 <td>{visitLabel(u.createdAt, visits)}</td>
                 <td>{visits.length}</td>
               </tr>;
-            })}
-            {localRows.map((row, i) => <tr key={`local-${i}`}>
-              <td><b>{row.name}</b></td>
-              <td>{row.phone}</td>
-              <td>New customer</td>
-              <td>0</td>
-            </tr>)}
-            {!data.users.length && !localRows.length && <tr>
-              <td colSpan={4}><div className="sa-empty-note">Customers appear after their first booking.</div></td>
+            }) : <tr>
+              <td colSpan={5}><div className="sa-empty-note">Customers appear after their first booking.</div></td>
             </tr>}
           </tbody>
         </table>
@@ -100,12 +99,24 @@ export function CustomersPanel() {
             </div>
             <div className="sa-field full">
               <label>Phone number</label>
-              <input required value={phone} onChange={e => setPhone(e.target.value)} />
+              <input required placeholder="+91 98765 43210" value={phone} onChange={e => setPhone(e.target.value)} />
+            </div>
+            <div className="sa-field full">
+              <label>Email</label>
+              <input
+                type="email"
+                required
+                placeholder="customer@email.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+              />
             </div>
           </div>
           <div className="sa-modal-actions">
             <button type="button" className="sa-btn-light" onClick={() => setOpen(false)}>Cancel</button>
-            <button className="sa-btn" type="submit">Add customer</button>
+            <button className="sa-btn" type="submit" disabled={busy}>
+              {busy ? 'Saving…' : 'Add customer'}
+            </button>
           </div>
         </form>
       </div>

@@ -1,54 +1,39 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { salon, SALON_NAME } from '@/lib/config';
 import { useAdmin } from '../AdminDataProvider';
 import { PageHeading } from '../ui';
 
-type SalonSettings = {
-  salonName: string;
-  ownerName: string;
-  phone: string;
-  email: string;
-  opening: string;
-  closing: string;
-  address: string;
-};
-
-const STORAGE_KEY = 'mybeauty.admin.settings';
-
-const defaults: SalonSettings = {
-  salonName: `${SALON_NAME} Salon`,
-  ownerName: 'Alexandra Smith',
-  phone: salon.phone || '98765 00000',
-  email: salon.email || 'hello@mybeauty.in',
-  opening: '09:00',
-  closing: '20:00',
-  address: salon.address || ''
-};
-
-function loadSettings(): SalonSettings {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaults;
-    return { ...defaults, ...JSON.parse(raw) as Partial<SalonSettings> };
-  } catch {
-    return defaults;
-  }
-}
-
 export function SettingsPanel() {
-  const { setMessage } = useAdmin();
-  const [form, setForm] = useState<SalonSettings>(defaults);
+  const { data, action, busy } = useAdmin();
+  const [form, setForm] = useState({
+    salonName: '',
+    ownerName: '',
+    phone: '',
+    email: '',
+    opening: '09:00',
+    closing: '20:00',
+    address: ''
+  });
 
   useEffect(() => {
-    setForm(loadSettings());
-  }, []);
+    if (!data?.settings) return;
+    setForm({
+      salonName: data.settings.salonName,
+      ownerName: data.settings.ownerName,
+      phone: data.settings.phone,
+      email: data.settings.email,
+      opening: data.settings.opening,
+      closing: data.settings.closing,
+      address: data.settings.address
+    });
+  }, [data?.settings]);
 
-  const onSubmit = (e: FormEvent) => {
+  if (!data) return null;
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
-    setMessage('Salon details saved');
+    await action('admin/settings', form);
   };
 
   return <>
@@ -56,7 +41,9 @@ export function SettingsPanel() {
       eyebrow="Salon details"
       title="Salon settings"
       description="Update your salon’s basic information and opening hours."
-      action={<button className="sa-btn" type="submit" form="salon-settings-form">Save changes</button>}
+      action={<button className="sa-btn" type="submit" form="salon-settings-form" disabled={busy}>
+        {busy ? 'Saving…' : 'Save changes'}
+      </button>}
     />
 
     <div className="sa-panel">
@@ -66,11 +53,11 @@ export function SettingsPanel() {
       <form id="salon-settings-form" className="sa-form-grid" onSubmit={onSubmit}>
         <div className="sa-field">
           <label>Salon name</label>
-          <input value={form.salonName} onChange={e => setForm({ ...form, salonName: e.target.value })} />
+          <input value={form.salonName} onChange={e => setForm({ ...form, salonName: e.target.value })} required />
         </div>
         <div className="sa-field">
           <label>Owner name</label>
-          <input value={form.ownerName} onChange={e => setForm({ ...form, ownerName: e.target.value })} />
+          <input value={form.ownerName} onChange={e => setForm({ ...form, ownerName: e.target.value })} required />
         </div>
         <div className="sa-field">
           <label>Phone number</label>
@@ -82,11 +69,11 @@ export function SettingsPanel() {
         </div>
         <div className="sa-field">
           <label>Opening time</label>
-          <input type="time" value={form.opening} onChange={e => setForm({ ...form, opening: e.target.value })} />
+          <input type="time" value={form.opening} onChange={e => setForm({ ...form, opening: e.target.value })} required />
         </div>
         <div className="sa-field">
           <label>Closing time</label>
-          <input type="time" value={form.closing} onChange={e => setForm({ ...form, closing: e.target.value })} />
+          <input type="time" value={form.closing} onChange={e => setForm({ ...form, closing: e.target.value })} required />
         </div>
         <div className="sa-field full">
           <label>Salon address</label>

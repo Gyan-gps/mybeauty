@@ -12,6 +12,10 @@ export type Service = {
   duration: number;
 
   active: boolean;
+
+  images?: string[];
+
+  createdAt?: Date;
 };
 export type Stylist = {
   id: string;
@@ -36,6 +40,14 @@ export type Stylist = {
   }[];
 
   daysOff: string[];
+
+  image?: string;
+
+  phone?: string;
+
+  joinedAt?: string;
+
+  createdAt?: Date;
 };
 export type Customer = {
   id: string;
@@ -94,4 +106,23 @@ export type Catalog = {
   services: Service[];
   stylists: Stylist[];
   connected: boolean;
+};
+export type Expense = {
+  id: string;
+  name: string;
+  category: string;
+  amount: number;
+  date: string;
+  createdAt: Date;
+};
+export type SalonSettings = {
+  id: 'salon';
+  salonName: string;
+  ownerName: string;
+  phone: string;
+  email: string;
+  opening: string;
+  closing: string;
+  address: string;
+  updatedAt: Date;
 };

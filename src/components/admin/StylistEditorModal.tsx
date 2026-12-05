@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import type { Stylist } from '@/lib/types';
 import { useAdmin } from './AdminDataProvider';
+import { StaffImageField } from './ImageFields';
 import { useModalFocus } from './useModalFocus';
 
 export function StylistEditorModal({
@@ -42,6 +43,19 @@ export function StylistEditorModal({
           value={stylist.title}
           onChange={e => onChange({ ...stylist, title: e.target.value })}
         /></label>
+        <label>Phone<input
+          value={stylist.phone || ''}
+          onChange={e => onChange({ ...stylist, phone: e.target.value })}
+        /></label>
+        <label>Joining date<input
+          type="date"
+          value={stylist.joinedAt || ''}
+          onChange={e => onChange({ ...stylist, joinedAt: e.target.value })}
+        /></label>
+        <StaffImageField
+          value={stylist.image || ''}
+          onChange={image => onChange({ ...stylist, image })}
+        />
         <label className="consent"><input
           type="checkbox"
           checked={stylist.active}
