@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { localDate } from '@/lib/booking';
 import { useAdmin } from '../AdminDataProvider';
@@ -65,20 +66,28 @@ export function CustomersPanel() {
               <th>Email</th>
               <th>Last visit</th>
               <th>Total visits</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {data.users.length ? data.users.map(u => {
               const visits = visitsByUser[u.id] || [];
               return <tr key={u.id}>
-                <td><b>{u.name}</b></td>
+                <td>
+                  <Link className="sa-table-link" href={`/admin/customers/${u.id}`}>
+                    <b>{u.name}</b>
+                  </Link>
+                </td>
                 <td>{u.mobile}</td>
                 <td>{u.email || '—'}</td>
                 <td>{visitLabel(u.createdAt, visits)}</td>
                 <td>{visits.length}</td>
+                <td>
+                  <Link className="sa-link-btn" href={`/admin/customers/${u.id}`}>View</Link>
+                </td>
               </tr>;
             }) : <tr>
-              <td colSpan={5}><div className="sa-empty-note">Customers appear after their first booking.</div></td>
+              <td colSpan={6}><div className="sa-empty-note">Customers appear after their first booking.</div></td>
             </tr>}
           </tbody>
         </table>

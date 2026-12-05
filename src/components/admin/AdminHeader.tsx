@@ -17,7 +17,10 @@ const titles: Record<string, string> = {
 
 export function AdminHeader({ onMenu }: { onMenu: () => void }) {
   const path = usePathname();
-  const crumb = titles[path] || 'Salon admin';
+  const crumb = titles[path]
+    || (path.startsWith('/admin/customers/') ? 'Customer profile'
+      : path.startsWith('/admin/staff/') || path.startsWith('/admin/stylists/') ? 'Staff profile'
+        : 'Salon admin');
 
   return <header className="sa-topbar">
     <div className="sa-topbar-left">

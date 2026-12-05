@@ -1,15 +1,15 @@
 import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Check, Scissors, Sparkles, Clock3, Leaf } from 'lucide-react';
-import { SALON_NAME, salon, siteUrl } from '@/lib/config';
+import { SALON_NAME, siteUrl } from '@/lib/config';
 import { catalog } from '@/lib/db';
 import { money } from '@/lib/booking';
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 export const metadata = pageMeta(`${SALON_NAME} — Your time to feel good`, 'Thoughtful hair, beard and skin care. Discover your next look and book your salon appointment in a few easy steps.', '/');
 export default async function HomePage() {
-  const { services } = await catalog();
+  const { services, settings } = await catalog();
   const featured = services.filter(s => ['signature-cut', 'beard-sculpt', 'glow-facial'].includes(s.id));
-  const cards = featured.length ? featured : services.slice(0, 3);
+  const cards = (featured.length ? featured : services).slice(0, 3);
   return <>
     <script
       type="application/ld+json"
@@ -17,12 +17,14 @@ export default async function HomePage() {
 __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'HairSalon',
-          name: SALON_NAME,
+          name: settings.salonName || SALON_NAME,
           url: siteUrl,
           image: `${siteUrl}/og`,
           priceRange: '₹₹',
-          ...(salon.phone ? { telephone: salon.phone } : {}),
-          ...(salon.address ? { address: salon.address } : {})
+          ...(settings.phone ? { telephone: settings.phone } : {}),
+          ...(settings.address ? { address: settings.address } : {}),
+          ...(settings.email ? { email: settings.email } : {}),
+          openingHours: `Mo-Su ${settings.opening}-${settings.closing}`
         }).replace(/</g, '\\u003c')      
 }}
     />
@@ -89,8 +91,10 @@ __html: JSON.stringify({
       <div className="service-feature-grid">
         {cards.map((s, i) => <Link className="feature-card" href={`/book?service=${s.id}`} key={s.id}>
           <div className={`feature-art art-${i}`}>
-            <span className="feature-number">0{i + 1}</span>
-            {i === 0 ? <Scissors size={58} strokeWidth={.8} /> : i === 1 ? <span className="art-word">b.</span> : <Sparkles size={58} strokeWidth={.8} />}
+            {s.images?.[0] ? <img className="feature-photo" src={s.images[0]} alt="" /> : <>
+              <span className="feature-number">0{i + 1}</span>
+              {i === 0 ? <Scissors size={58} strokeWidth={.8} /> : i === 1 ? <span className="art-word">b.</span> : <Sparkles size={58} strokeWidth={.8} />}
+            </>}
             <span className="category-tag">
               {s.category}
             </span>

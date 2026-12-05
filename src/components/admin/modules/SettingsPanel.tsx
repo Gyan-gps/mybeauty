@@ -40,7 +40,7 @@ export function SettingsPanel() {
     <PageHeading
       eyebrow="Salon details"
       title="Salon settings"
-      description="Update your salon’s basic information and opening hours."
+      description="These details appear on the public Visit us page and booking site."
       action={<button className="sa-btn" type="submit" form="salon-settings-form" disabled={busy}>
         {busy ? 'Saving…' : 'Save changes'}
       </button>}

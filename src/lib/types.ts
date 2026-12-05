@@ -105,6 +105,7 @@ export type Schedule = {
 export type Catalog = {
   services: Service[];
   stylists: Stylist[];
+  settings: SalonSettings;
   connected: boolean;
 };
 export type Expense = {

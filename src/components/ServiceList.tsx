@@ -5,6 +5,7 @@ import { ArrowUpRight, Plus, Check, Clock3 } from 'lucide-react';
 import { categories } from '@/lib/config';
 import { money, totals } from '@/lib/booking';
 import type { Service } from '@/lib/types';
+
 export function ServiceList({ services }: {
   services: Service[];
 }) {
@@ -25,9 +26,9 @@ export function ServiceList({ services }: {
         aria-pressed={selected.includes(s.id)}
         onClick={() => setSelected(selected.includes(s.id) ? selected.filter(id => id !== s.id) : [...selected, s.id])}
       >
-        <span className="service-row-icon">
+        {s.images?.[0] ? <img className="service-row-photo" src={s.images[0]} alt="" /> : <span className="service-row-icon">
           {selected.includes(s.id) ? <Check size={20} /> : <Plus size={20} />}
-        </span>
+        </span>}
         <span className="service-row-copy">
           <span className="eyebrow">
             {s.category}

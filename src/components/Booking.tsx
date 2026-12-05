@@ -161,6 +161,7 @@ export function Booking({ catalog, initialIds }: {
             <span className="check-box">
               {ids.includes(s.id) && <Check size={14} />}
             </span>
+            {s.images?.[0] ? <img className="booking-service-photo" src={s.images[0]} alt="" /> : null}
             <span>
               <strong>
                 {s.name}
@@ -188,9 +189,9 @@ export function Booking({ catalog, initialIds }: {
           <h3>Choose your stylist</h3>
           <div className="stylist-options">
             {stylists.map(s => <button key={s.id} className={stylistId === s.id ? 'selected' : ''} onClick={() => setStylist(s.id)}>
-              <span className="avatar">
-                {s.name[0]}
-              </span>
+              {s.image
+                ? <img className="avatar avatar-photo" src={s.image} alt="" />
+                : <span className="avatar">{s.name[0]}</span>}
               <span>
                 <strong>
                   {s.name}

@@ -1,8 +1,10 @@
 import { pageMeta } from '@/lib/seo';
 import { catalog } from '@/lib/db';
 import { ServiceList } from '@/components/ServiceList';
+
 export const metadata = pageMeta('Our services', 'Explore haircuts, beard care, facials and grooming. Choose multiple services and book your perfect salon visit.', '/services');
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
+
 export default async function Services() {
   const { services } = await catalog();
   return <div className="page-wrap">

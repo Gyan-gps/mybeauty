@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { localDate } from '@/lib/booking';
 import type { Stylist } from '@/lib/types';
@@ -99,17 +100,22 @@ export function StylistsPanel() {
           <tbody>
             {data.stylists.map(s => <tr key={s.id}>
               <td>
-                <div className="sa-person-cell">
-                  {s.image ? <img src={s.image} alt="" className="sa-avatar-img" /> : <span className="sa-avatar">{s.name[0]}</span>}
-                  <b>{s.name}</b>
-                </div>
+                <Link className="sa-table-link" href={`/admin/staff/${s.id}`}>
+                  <div className="sa-person-cell">
+                    {s.image ? <img src={s.image} alt="" className="sa-avatar-img" /> : <span className="sa-avatar">{s.name[0]}</span>}
+                    <b>{s.name}</b>
+                  </div>
+                </Link>
               </td>
               <td>{s.title}</td>
               <td>{s.start} – {s.end}</td>
               <td>{s.serviceIds.length}</td>
               <td><StatusPill status={s.active ? 'Active' : 'Hidden'} /></td>
               <td>
-                <button type="button" className="sa-link-btn" onClick={() => setEditor(s)}>Edit</button>
+                <div className="sa-table-actions">
+                  <Link className="sa-link-btn" href={`/admin/staff/${s.id}`}>View</Link>
+                  <button type="button" className="sa-link-btn" onClick={() => setEditor(s)}>Edit</button>
+                </div>
               </td>
             </tr>)}
           </tbody>

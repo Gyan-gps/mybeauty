@@ -1,8 +1,20 @@
-import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
-import { salon } from '@/lib/config';
+import { pageMeta } from '@/lib/seo';
+import { getSalonSettings } from '@/lib/db';
+
 export const metadata = pageMeta('Visit us', 'Plan your salon visit and book a convenient appointment online.', '/contact');
-export default function Contact() {
+export const dynamic = 'force-dynamic';
+
+function hourLabel(value: string) {
+  return new Date(`2000-01-01T${value}:00`).toLocaleTimeString('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit'
+  });
+}
+
+export default async function Contact() {
+  const settings = await getSalonSettings();
+
   return <div className="page-wrap prose-page">
     <div className="eyebrow">WE’LL SAVE YOU A SEAT</div>
     <h1>Your next<br /><em>good hair day.</em></h1>
@@ -10,25 +22,27 @@ export default function Contact() {
       <article className="panel">
         <h3>Find us</h3>
         <p>
-          {salon.address || 'Our address will be added here before launch.'}
+          {settings.address || 'Our address will be added here before launch.'}
         </p>
-        {salon.address && <a
+        {settings.address && <a
           className="text-link"
-          href={`https://maps.google.com/?q=${encodeURIComponent(salon.address)}`}
+          href={`https://maps.google.com/?q=${encodeURIComponent(settings.address)}`}
           target="_blank"
           rel="noopener noreferrer"
         >Get directions ↗</a>}
       </article>
       <article className="panel">
         <h3>Get in touch</h3>
-        {salon.phone ? <a href={`tel:${salon.phone}`}>
-          {salon.phone}
+        <p><strong>{settings.salonName}</strong></p>
+        {settings.phone ? <a href={`tel:${settings.phone}`}>
+          {settings.phone}
         </a> : <p>Contact details coming soon.</p>}
-        {salon.email && <p>
-          <a href={`mailto:${salon.email}`}>
-            {salon.email}
+        {settings.email && <p>
+          <a href={`mailto:${settings.email}`}>
+            {settings.email}
           </a>
         </p>}
+        <p className="muted">Open {hourLabel(settings.opening)} – {hourLabel(settings.closing)}</p>
       </article>
     </div>
     <p>Our booking calendar shows current availability, including stylist breaks and days off.</p>

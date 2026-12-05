@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomInt, randomUUID } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
-import { database, catalog } from '@/lib/db';
+import { database, catalog, defaultSalonSettings } from '@/lib/db';
 import { ApiError, digest, hash, login, logout, rateLimit, requireSession, same, session } from '@/lib/auth';
 import { availableSlots, minutes, normalizeMobile, totals, validDate, slotInstant } from '@/lib/booking';
 import { salon, SALON_NAME } from '@/lib/config';
-import type { Appointment, Customer, Expense, SalonSettings, Service, Stylist } from '@/lib/types';
+import type { Appointment, Customer, Expense, SalonSettings } from '@/lib/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const mobile = z.string().trim().transform(v => normalizeMobile(v)).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, 'Include a country code, e.g. +91.'));
@@ -55,16 +55,6 @@ const settingsSchema = z.object({
   closing: time,
   address: z.string().trim().max(300)
 }).refine(s => minutes(s.opening) < minutes(s.closing), 'Closing time must be after opening time.');
-const defaultSettings = (): Omit<SalonSettings, 'updatedAt'> => ({
-  id: 'salon',
-  salonName: `${SALON_NAME} Salon`,
-  ownerName: 'Salon owner',
-  phone: salon.phone || '',
-  email: salon.email || '',
-  opening: '09:00',
-  closing: '20:00',
-  address: salon.address || ''
-});
 const serviceSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().trim().min(2).max(80),
@@ -380,7 +370,7 @@ async function route(req: NextRequest, { params }: {
           stylists,
           schedules,
           expenses,
-          settings: settingsDoc || { ...defaultSettings(), updatedAt: new Date(0) }
+          settings: settingsDoc || defaultSalonSettings()
         });
       }
 
@@ -492,6 +482,7 @@ async function route(req: NextRequest, { params }: {
         const v = serviceSchema.parse(await body(req));
         const now = new Date(Date.now());
         const existing = await d.services.findOne({ id: v.id }, { projection: { createdAt: 1 } });
+        const isNew = !existing;
         await d.services.updateOne(
           { id: v.id },
           {
@@ -503,6 +494,13 @@ async function route(req: NextRequest, { params }: {
           },
           { upsert: true }
         );
+        // Keep public booking linked: new active services become bookable with current staff.
+        if (isNew && v.active) {
+          await d.stylists.updateMany(
+            { active: true },
+            { $addToSet: { serviceIds: v.id } }
+          );
+        }
         return json({ ok: true });
       }
 

@@ -577,6 +577,11 @@ main {
   color: #c8bd9a;
 }
 
+.feature-art > *:not(.feature-photo) {
+  position: relative;
+  z-index: 1;
+}
+
 .feature-art:after {
   content: '';
   position: absolute;
@@ -912,6 +917,38 @@ main {
 .service-row:hover,.service-row.chosen {
   border-color: var(--gold);
   background: #24281e;
+}
+
+.service-row-photo {
+  width: 54px;
+  height: 54px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.booking-service-photo {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-photo {
+  object-fit: cover;
+  padding: 0 !important;
+}
+
+.feature-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .88;
+  z-index: 0;
 }
 
 .service-row-icon {
