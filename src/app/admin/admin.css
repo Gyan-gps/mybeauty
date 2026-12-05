@@ -667,6 +667,100 @@
   box-shadow: 0 20px 100px #0008;
 }
 
+.admin-app .sa-modal-wide {
+  width: min(620px, 100%);
+}
+
+.admin-app .sa-tabs {
+  display: flex;
+  gap: 6px;
+  margin: -6px 0 18px;
+  flex-wrap: wrap;
+}
+
+.admin-app .sa-tab {
+  border: 1px solid var(--sa-line);
+  background: transparent;
+  color: var(--sa-muted);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 0;
+}
+
+.admin-app .sa-tab.is-active {
+  background: color-mix(in srgb, var(--sa-primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--sa-primary) 45%, var(--sa-line));
+  color: var(--sa-primary);
+}
+
+.admin-app .sa-field-hint {
+  margin: 0 0 10px;
+  color: var(--sa-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.admin-app .sa-field-error {
+  margin: 8px 0 0;
+  color: #e08a7a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-app .sa-assign {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-app .sa-assign-services {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-app .sa-assign-group-title {
+  font-size: 10px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--sa-muted);
+  margin-bottom: 8px;
+}
+
+.admin-app .sa-check-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.admin-app .sa-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--sa-line);
+  border-radius: 10px;
+  background: var(--sa-surface-2);
+  cursor: pointer;
+}
+
+.admin-app .sa-check input {
+  margin-top: 2px;
+}
+
+.admin-app .sa-check b {
+  display: block;
+  font-size: 12px;
+  color: var(--sa-ink);
+}
+
+.admin-app .sa-check small {
+  display: block;
+  margin-top: 2px;
+  color: var(--sa-muted);
+  font-size: 10px;
+}
+
 .admin-app .sa-modal-top {
   display: flex;
   justify-content: space-between;
@@ -809,6 +903,10 @@
 
   .admin-app .sa-form-grid,
   .admin-app .sa-profile-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-app .sa-check-grid {
     grid-template-columns: 1fr 1fr;
   }
 

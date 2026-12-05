@@ -1,8 +1,17 @@
 import { MongoClient } from 'mongodb';
-import { salon, SALON_NAME } from './config';
+import { categories as defaultCategoryNames, salon, SALON_NAME } from './config';
 import { defaultServices, defaultStylist } from './defaults';
-import type { Appointment, Customer, Expense, SalonSettings, Service, Stylist, Schedule } from './types';
+import type { Appointment, Customer, Expense, SalonSettings, Service, ServiceCategory, Stylist, Schedule } from './types';
 let clientPromise: Promise<MongoClient> | undefined; let indexes: Promise<unknown> | undefined;
+
+export function defaultCategories(): ServiceCategory[] {
+  const now = new Date(0);
+  return defaultCategoryNames.map((name, i) => ({
+    id: `cat-${name.toLowerCase()}`,
+    name,
+    createdAt: new Date(now.getTime() + i)
+  }));
+}
 
 export function defaultSalonSettings(): SalonSettings {
   return {
@@ -39,6 +48,7 @@ export async function database() {
     db.collection('otps').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), db.collection('otps').createIndex({ mobile: 1 }, { unique: true }),
     db.collection('limits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), db.collection('limits').createIndex({ key: 1 }, { unique: true }),
     db.collection('services').createIndex({ id: 1 }, { unique: true }), db.collection('stylists').createIndex({ id: 1 }, { unique: true }),
+    db.collection('categories').createIndex({ id: 1 }, { unique: true }), db.collection('categories').createIndex({ name: 1 }, { unique: true }),
     db.collection('expenses').createIndex({ id: 1 }, { unique: true }), db.collection('expenses').createIndex({ date: -1 }),
     db.collection('settings').createIndex({ id: 1 }, { unique: true })
   ]).catch(e => {
@@ -54,11 +64,23 @@ export async function database() {
     users: db.collection<Customer>('users'),
     appointments: db.collection<Appointment>('appointments'),
     services: db.collection<Service>('services'),
+    categories: db.collection<ServiceCategory>('categories'),
     stylists: db.collection<Stylist>('stylists'),
     schedules: db.collection<Schedule>('schedules'),
     expenses: db.collection<Expense>('expenses'),
     settings: db.collection<SalonSettings>('settings')
   };
+}
+
+export async function ensureCategories() {
+  const d = await database();
+  const count = await d.categories.countDocuments();
+  if (count) {
+    return d.categories.find({}, { projection: { _id: 0 } }).sort({ name: 1 }).toArray();
+  }
+  const seeded = defaultCategories();
+  if (seeded.length) await d.categories.insertMany(seeded);
+  return seeded;
 }
 
 export async function getSalonSettings() {
@@ -74,14 +96,16 @@ export async function getSalonSettings() {
 export async function catalog() {
   try {
     const d = await database();
-    const [services, stylists, settingsDoc] = await Promise.all([
+    const [services, stylists, categories, settingsDoc] = await Promise.all([
       d.services.find({ active: true }, { projection: { _id: 0 } }).toArray(),
       d.stylists.find({ active: true }, { projection: { _id: 0 } }).toArray(),
+      ensureCategories(),
       d.settings.findOne({ id: 'salon' }, { projection: { _id: 0 } })
     ]);
     return {
       services,
       stylists,
+      categories,
       settings: settingsDoc || defaultSalonSettings(),
       connected: true
     };
@@ -89,6 +113,7 @@ export async function catalog() {
     return {
       services: defaultServices,
       stylists: [defaultStylist],
+      categories: defaultCategories(),
       settings: defaultSalonSettings(),
       connected: false
     };

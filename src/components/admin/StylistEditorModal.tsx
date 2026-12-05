@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import type { Stylist } from '@/lib/types';
 import { useAdmin } from './AdminDataProvider';
 import { StaffImageField } from './ImageFields';
+import { ServiceAssignmentFields } from './ServiceAssignmentFields';
 import { useModalFocus } from './useModalFocus';
 
 export function StylistEditorModal({
@@ -61,22 +62,13 @@ export function StylistEditorModal({
           checked={stylist.active}
           onChange={e => onChange({ ...stylist, active: e.target.checked })}
         />Active staff member</label>
-        <h3>Services offered</h3>
-        <div className="checkbox-grid">
-          {data.services.map(s => <label className="consent" key={s.id}>
-            <input
-              type="checkbox"
-              checked={stylist.serviceIds.includes(s.id)}
-              onChange={e => onChange({
-                ...stylist,
-                serviceIds: e.target.checked
-                  ? [...stylist.serviceIds, s.id]
-                  : stylist.serviceIds.filter(id => id !== s.id)
-              })}
-            />
-            {s.name}
-          </label>)}
-        </div>
+        <h3>Categories & services</h3>
+        <ServiceAssignmentFields
+          categories={data.categories}
+          services={data.services}
+          selectedIds={stylist.serviceIds}
+          onChange={serviceIds => onChange({ ...stylist, serviceIds })}
+        />
         <h3>Working days</h3>
         <div className="weekday-options">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, i) => <button

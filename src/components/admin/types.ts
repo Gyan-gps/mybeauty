@@ -1,9 +1,10 @@
-import type { Appointment, Customer, Expense, SalonSettings, Service, Stylist, Schedule } from '@/lib/types';
+import type { Appointment, Customer, Expense, SalonSettings, Service, ServiceCategory, Stylist, Schedule } from '@/lib/types';
 
 export type AdminData = {
   appointments: Appointment[];
   users: Customer[];
   services: Service[];
+  categories: ServiceCategory[];
   stylists: Stylist[];
   schedules: Schedule[];
   expenses: Expense[];

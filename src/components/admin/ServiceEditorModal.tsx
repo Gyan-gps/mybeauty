@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback } from 'react';
-import { categories } from '@/lib/config';
 import type { Service } from '@/lib/types';
 import { useAdmin } from './AdminDataProvider';
 import { ServiceImagesField } from './ImageFields';
@@ -16,11 +15,16 @@ export function ServiceEditorModal({
   onChange: (service: Service) => void;
   onClose: () => void;
 }) {
-  const { busy, error, action } = useAdmin();
+  const { data, busy, error, action } = useAdmin();
   const close = useCallback(() => onClose(), [onClose]);
   useModalFocus(!!service, close, busy);
 
-  if (!service) return null;
+  if (!service || !data) return null;
+
+  const categoryOptions = [...new Set([
+    ...data.categories.map(c => c.name),
+    ...(service.category ? [service.category] : [])
+  ])];
 
   return <div className="modal-backdrop">
     <section className="modal panel" role="dialog" aria-modal="true" aria-labelledby="service-title">
@@ -44,10 +48,11 @@ export function ServiceEditorModal({
           onChange={e => onChange({ ...service, name: e.target.value })}
         /></label>
         <label>Category<select
+          required
           value={service.category}
           onChange={e => onChange({ ...service, category: e.target.value })}
         >
-          {categories.map(c => <option key={c}>{c}</option>)}
+          {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
         </select></label>
         <label>Description<textarea
           value={service.description}

@@ -20,7 +20,6 @@ export function AppointmentsPanel() {
       .sort((a, b) => b.date.localeCompare(a.date) || a.start - b.start)
       .filter(a => {
         if (filter === 'all') return true;
-        if (filter === 'Pending') return a.status === 'confirmed' && a.paymentStatus === 'unpaid';
         return a.status.toLowerCase() === filter.toLowerCase();
       });
   }, [data, filter]);
@@ -41,9 +40,9 @@ export function AppointmentsPanel() {
         <select className="sa-btn-light" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter appointments">
           <option value="all">All bookings</option>
           <option>Confirmed</option>
-          <option>Pending</option>
           <option>Completed</option>
           <option>Cancelled</option>
+          <option>No-show</option>
         </select>
       </div>
       <div className="sa-table-wrap">

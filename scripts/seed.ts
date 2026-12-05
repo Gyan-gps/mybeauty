@@ -3,7 +3,7 @@
  * Usage: npm run seed
  * Optional: npm run seed -- --reset  (clears seeded collections first)
  */
-import { database, defaultSalonSettings } from '../src/lib/db';
+import { database, defaultCategories, defaultSalonSettings } from '../src/lib/db';
 import { defaultServices } from '../src/lib/defaults';
 import { localDate, minutes } from '../src/lib/booking';
 import type { Appointment, Customer, Expense, Schedule, Service, Stylist } from '../src/lib/types';
@@ -134,6 +134,7 @@ async function main() {
   if (reset) {
     await Promise.all([
       d.services.deleteMany({}),
+      d.categories.deleteMany({}),
       d.stylists.deleteMany({}),
       d.users.deleteMany({}),
       d.appointments.deleteMany({}),
@@ -141,7 +142,16 @@ async function main() {
       d.expenses.deleteMany({}),
       d.settings.deleteMany({})
     ]);
-    console.log('Reset: cleared services, staff, users, appointments, schedules, expenses, settings.');
+    console.log('Reset: cleared services, categories, staff, users, appointments, schedules, expenses, settings.');
+  }
+
+  // Categories
+  for (const category of defaultCategories()) {
+    await d.categories.updateOne(
+      { id: category.id },
+      { $set: { ...category, createdAt: now } },
+      { upsert: true }
+    );
   }
 
   // Settings

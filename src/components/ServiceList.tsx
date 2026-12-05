@@ -2,20 +2,27 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Plus, Check, Clock3 } from 'lucide-react';
-import { categories } from '@/lib/config';
 import { money, totals } from '@/lib/booking';
-import type { Service } from '@/lib/types';
+import type { Service, ServiceCategory } from '@/lib/types';
 
-export function ServiceList({ services }: {
+export function ServiceList({
+  services,
+  categories = []
+}: {
   services: Service[];
+  categories?: ServiceCategory[];
 }) {
   const [category, setCategory] = useState('All');
   const [selected, setSelected] = useState<string[]>([]);
   const chosen = services.filter(s => selected.includes(s.id));
   const sum = totals(chosen);
+  const categoryTabs = [
+    ...categories.map(c => c.name),
+    ...[...new Set(services.map(s => s.category))].filter(name => !categories.some(c => c.name === name))
+  ];
   return <>
     <div className="category-tabs" role="group" aria-label="Filter by service category">
-      {['All', ...categories].map(c => <button className={category === c ? 'selected' : ''} key={c} onClick={() => setCategory(c)}>
+      {['All', ...categoryTabs].map(c => <button className={category === c ? 'selected' : ''} key={c} onClick={() => setCategory(c)}>
         {c}
       </button>)}
     </div>

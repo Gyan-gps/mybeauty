@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, LoaderCircle, Scissors, ShieldCheck, CalendarDays } from 'lucide-react';
 import { api } from '@/lib/client';
 import { localDate, money, timeLabel, totals } from '@/lib/booking';
-import { categories, salon } from '@/lib/config';
+import { salon } from '@/lib/config';
 import type { Appointment, Catalog, Customer } from '@/lib/types';
 import { Login } from './Login';
 export function Booking({ catalog, initialIds }: {
@@ -28,6 +28,10 @@ export function Booking({ catalog, initialIds }: {
   const [customer, setCustomer] = useState({ name: '', mobile: '', email: '' });
   const [done, setDone] = useState<Appointment | null>(null);
 
+  const categoryTabs = [
+    ...catalog.categories.map(c => c.name),
+    ...[...new Set(catalog.services.map(s => s.category))].filter(name => !catalog.categories.some(c => c.name === name))
+  ];
   const selected = catalog.services.filter(s => ids.includes(s.id));
   const sum = totals(selected);
   const stylists = catalog.stylists.filter(s => ids.every(id => s.serviceIds.includes(id)));
@@ -147,7 +151,7 @@ export function Booking({ catalog, initialIds }: {
         <h1>A little care.<br /><em>Your way.</em></h1>
         <p className="muted">Choose one service or bring a few together.</p>
         <div className="category-tabs">
-          {['All', ...categories].map(c => <button key={c} className={category === c ? 'selected' : ''} onClick={() => setCategory(c)}>
+          {['All', ...categoryTabs].map(c => <button key={c} className={category === c ? 'selected' : ''} onClick={() => setCategory(c)}>
             {c}
           </button>)}
         </div>

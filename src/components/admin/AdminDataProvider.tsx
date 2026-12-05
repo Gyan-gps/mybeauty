@@ -42,6 +42,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       const d = await api<AdminData>('admin/data');
       setData({
         ...d,
+        categories: d.categories || [],
         expenses: d.expenses || [],
         settings: d.settings
       });
@@ -93,6 +94,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         'admin/expenses': method === 'DELETE' ? 'Expense removed' : 'Expense recorded',
         'admin/settings': 'Salon details saved',
         'admin/services': 'Service saved',
+        'admin/categories': method === 'DELETE' ? 'Category removed' : 'Category saved',
         'admin/stylists': 'Staff member saved',
         'admin/blocks': method === 'DELETE' ? 'Block removed' : 'Time blocked',
         appointments: 'Appointment updated'

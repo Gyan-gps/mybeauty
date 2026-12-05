@@ -6,6 +6,7 @@ import { localDate } from '@/lib/booking';
 import type { Stylist } from '@/lib/types';
 import { useAdmin } from '../AdminDataProvider';
 import { StaffImageField } from '../ImageFields';
+import { ServiceAssignmentFields } from '../ServiceAssignmentFields';
 import { StylistEditorModal } from '../StylistEditorModal';
 import { blankStylist } from '../types';
 import { PageHeading, StatusPill } from '../ui';
@@ -19,15 +20,29 @@ export function StylistsPanel() {
     role: '',
     phone: '',
     joining: localDate(new Date(Date.now())),
-    image: ''
+    image: '',
+    serviceIds: [] as string[]
   });
 
   if (!data) return null;
 
   const active = data.stylists.filter(s => s.active).length;
 
+  const openAdd = () => {
+    setForm({
+      name: '',
+      role: '',
+      phone: '',
+      joining: localDate(new Date(Date.now())),
+      image: '',
+      serviceIds: []
+    });
+    setOpen(true);
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!form.serviceIds.length) return;
     const now = Date.now();
     const stylist: Stylist = {
       ...blankStylist,
@@ -38,7 +53,7 @@ export function StylistsPanel() {
       image: form.image || '',
       joinedAt: form.joining || localDate(new Date(now)),
       createdAt: new Date(now),
-      serviceIds: data.services.filter(s => s.active).map(s => s.id)
+      serviceIds: form.serviceIds
     };
     if (await action('admin/stylists', stylist)) {
       setOpen(false);
@@ -47,7 +62,8 @@ export function StylistsPanel() {
         role: '',
         phone: '',
         joining: localDate(new Date(Date.now())),
-        image: ''
+        image: '',
+        serviceIds: []
       });
     }
   };
@@ -57,10 +73,7 @@ export function StylistsPanel() {
       eyebrow="Your team"
       title="Staff"
       description="Add employees and assign them to customer appointments."
-      action={<button type="button" className="sa-btn" onClick={() => {
-        setForm(f => ({ ...f, joining: localDate(new Date(Date.now())) }));
-        setOpen(true);
-      }}>＋ Add staff member</button>}
+      action={<button type="button" className="sa-btn" onClick={openAdd}>＋ Add staff member</button>}
     />
 
     <div className="sa-stats">
@@ -124,7 +137,7 @@ export function StylistsPanel() {
     </div>
 
     {open && <div className="sa-modal-bg" onClick={e => e.target === e.currentTarget && setOpen(false)}>
-      <div className="sa-modal" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
+      <div className="sa-modal sa-modal-wide" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
         <div className="sa-modal-top">
           <h2 id="staff-modal-title">Add staff member</h2>
           <button type="button" className="sa-close" aria-label="Close" onClick={() => setOpen(false)}>×</button>
@@ -169,10 +182,21 @@ export function StylistsPanel() {
               value={form.image}
               onChange={image => setForm({ ...form, image })}
             />
+            <div className="sa-field full">
+              <label>Assign work</label>
+              <p className="sa-field-hint">Select categories to take all their services, or pick services one by one.</p>
+              <ServiceAssignmentFields
+                categories={data.categories}
+                services={data.services}
+                selectedIds={form.serviceIds}
+                onChange={serviceIds => setForm({ ...form, serviceIds })}
+              />
+              {!form.serviceIds.length ? <p className="sa-field-error">Choose at least one service.</p> : null}
+            </div>
           </div>
           <div className="sa-modal-actions">
             <button type="button" className="sa-btn-light" onClick={() => setOpen(false)}>Cancel</button>
-            <button className="sa-btn" type="submit" disabled={busy}>Add staff member</button>
+            <button className="sa-btn" type="submit" disabled={busy || !form.serviceIds.length}>Add staff member</button>
           </div>
         </form>
       </div>

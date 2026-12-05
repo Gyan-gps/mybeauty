@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomInt, randomUUID } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
-import { database, catalog, defaultSalonSettings } from '@/lib/db';
+import { database, catalog, defaultSalonSettings, ensureCategories } from '@/lib/db';
 import { ApiError, digest, hash, login, logout, rateLimit, requireSession, same, session } from '@/lib/auth';
 import { availableSlots, minutes, normalizeMobile, totals, validDate, slotInstant } from '@/lib/booking';
 import { salon, SALON_NAME } from '@/lib/config';
-import type { Appointment, Customer, Expense, SalonSettings } from '@/lib/types';
+import type { Appointment, Customer, Expense, SalonSettings, ServiceCategory } from '@/lib/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const mobile = z.string().trim().transform(v => normalizeMobile(v)).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, 'Include a country code, e.g. +91.'));
@@ -58,7 +58,7 @@ const settingsSchema = z.object({
 const serviceSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().trim().min(2).max(80),
-  category: z.enum(['Hair', 'Beard', 'Facial', 'Grooming']),
+  category: z.string().trim().min(2).max(60),
   description: z.string().max(300),
   price: z.number().min(0).max(100000),
   duration: z.number().int().min(15).max(480).multipleOf(15),
@@ -66,12 +66,16 @@ const serviceSchema = z.object({
   images: z.array(imageData).max(6).optional(),
   createdAt: z.union([z.string(), z.number(), z.date()]).optional()
 });
+const categorySchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().trim().min(2).max(60)
+});
 const stylistSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().trim().min(2).max(80),
   title: z.string().max(100),
   active: z.boolean(),
-  serviceIds: z.array(z.string()).max(100),
+  serviceIds: z.array(z.string()).min(1).max(100),
   weekdays: z.array(z.number().int().min(0).max(6)).max(7),
   start: time,
   end: time,
@@ -354,10 +358,11 @@ async function route(req: NextRequest, { params }: {
       const d = await database();
 
       if (method === 'GET' && path === 'admin/data') {
-        const [appointments, users, services, stylists, schedules, expenses, settingsDoc] = await Promise.all([
+        const [appointments, users, services, categories, stylists, schedules, expenses, settingsDoc] = await Promise.all([
           d.appointments.find({}, { projection: { _id: 0 } }).sort({ date: -1, start: 1 }).limit(1000).toArray(),
           d.users.find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).limit(1000).toArray(),
           d.services.find({}, { projection: { _id: 0 } }).toArray(),
+          ensureCategories(),
           d.stylists.find({}, { projection: { _id: 0 } }).toArray(),
           d.schedules.find({ 'reservations.kind': 'block' }, { projection: { _id: 0 } }).toArray(),
           d.expenses.find({}, { projection: { _id: 0 } }).sort({ date: -1, createdAt: -1 }).limit(500).toArray(),
@@ -367,6 +372,7 @@ async function route(req: NextRequest, { params }: {
           appointments,
           users,
           services,
+          categories,
           stylists,
           schedules,
           expenses,
@@ -478,8 +484,47 @@ async function route(req: NextRequest, { params }: {
         }
       }
 
+      if (method === 'POST' && path === 'admin/categories') {
+        const v = categorySchema.parse(await body(req));
+        const name = v.name.trim();
+        const now = new Date(Date.now());
+        const existing = await d.categories.findOne({ id: v.id });
+        const clash = await d.categories.findOne({
+          name: { $regex: `^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+          id: { $ne: v.id }
+        });
+        if (clash) throw new ApiError('A category with this name already exists.', 409);
+
+        if (existing && existing.name !== name) {
+          await d.services.updateMany({ category: existing.name }, { $set: { category: name } });
+        }
+
+        const doc: ServiceCategory = {
+          id: v.id,
+          name,
+          createdAt: existing?.createdAt || now
+        };
+        await d.categories.updateOne({ id: v.id }, { $set: doc }, { upsert: true });
+        return json({ category: doc }, existing ? 200 : 201);
+      }
+
+      if (method === 'DELETE' && path === 'admin/categories') {
+        const v = z.object({ id: z.string().min(1) }).parse(await body(req));
+        const existing = await d.categories.findOne({ id: v.id });
+        if (!existing) throw new ApiError('Category not found.', 404);
+        const inUse = await d.services.countDocuments({ category: existing.name });
+        if (inUse) throw new ApiError('Move or remove services in this category before deleting it.');
+        await d.categories.deleteOne({ id: v.id });
+        return json({ ok: true });
+      }
+
       if (method === 'POST' && path === 'admin/services') {
         const v = serviceSchema.parse(await body(req));
+        await ensureCategories();
+        const category = await d.categories.findOne({
+          name: { $regex: `^${v.category.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' }
+        });
+        if (!category) throw new ApiError('Choose a valid category.');
         const now = new Date(Date.now());
         const existing = await d.services.findOne({ id: v.id }, { projection: { createdAt: 1 } });
         const isNew = !existing;
@@ -488,6 +533,7 @@ async function route(req: NextRequest, { params }: {
           {
             $set: {
               ...v,
+              category: category.name,
               images: v.images || [],
               createdAt: existing?.createdAt || (v.createdAt ? new Date(v.createdAt) : now)
             }

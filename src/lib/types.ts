@@ -1,3 +1,10 @@
+export type ServiceCategory = {
+  id: string;
+
+  name: string;
+
+  createdAt: Date;
+};
 export type Service = {
   id: string;
 
@@ -105,6 +112,7 @@ export type Schedule = {
 export type Catalog = {
   services: Service[];
   stylists: Stylist[];
+  categories: ServiceCategory[];
   settings: SalonSettings;
   connected: boolean;
 };
