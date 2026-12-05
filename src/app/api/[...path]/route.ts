@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomInt, randomUUID } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
-import { database, catalog, defaultSalonSettings, ensureCategories } from '@/lib/db';
+import { database, catalog, defaultSalonSettings, ensureCategories, normalizeSalonSettings } from '@/lib/db';
 import { ApiError, digest, hash, login, logout, rateLimit, requireSession, same, session } from '@/lib/auth';
 import { availableSlots, minutes, normalizeMobile, totals, validDate, slotInstant } from '@/lib/booking';
 import { salon, SALON_NAME } from '@/lib/config';
@@ -46,6 +46,45 @@ const expenseSchema = z.object({
   amount: z.number().min(1).max(10000000),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 });
+const optionalImage = z.union([z.literal(''), imageData]);
+function normalizeMapInput(raw: string) {
+  const value = raw.trim();
+  if (!value) return '';
+  const fromIframe = value.match(/src\s*=\s*["']([^"']+)["']/i)?.[1]?.trim();
+  return fromIframe || value;
+}
+const optionalMapLink = z.string().trim().max(2000).transform(normalizeMapInput).pipe(
+  z.union([
+    z.literal(''),
+    z.string().url().max(2000)
+  ])
+);
+const optionalMapEmbed = z.string().trim().max(5000).transform(normalizeMapInput).pipe(
+  z.union([
+    z.literal(''),
+    z.string().url().max(5000)
+  ])
+);
+const storySchema = z.object({
+  homeEyebrow: z.string().trim().max(80),
+  homeTitle: z.string().trim().min(2).max(200),
+  homeBody: z.string().trim().min(2).max(800),
+  homeSignature: z.string().trim().max(120),
+  homeImage: optionalImage,
+  aboutEyebrow: z.string().trim().max(80),
+  aboutTitle: z.string().trim().min(2).max(200),
+  aboutHeading: z.string().trim().max(160),
+  aboutBody: z.string().trim().min(2).max(4000),
+  aboutImage: optionalImage
+});
+const visitSchema = z.object({
+  eyebrow: z.string().trim().max(80),
+  title: z.string().trim().min(2).max(200),
+  note: z.string().trim().max(500),
+  locationName: z.string().trim().max(120),
+  mapUrl: optionalMapLink,
+  mapEmbedUrl: optionalMapEmbed
+});
 const settingsSchema = z.object({
   salonName: z.string().trim().min(2).max(120),
   ownerName: z.string().trim().min(2).max(80),
@@ -53,7 +92,9 @@ const settingsSchema = z.object({
   email: z.union([z.literal(''), z.email().trim().toLowerCase().max(254)]),
   opening: time,
   closing: time,
-  address: z.string().trim().max(300)
+  address: z.string().trim().max(300),
+  story: storySchema,
+  visit: visitSchema
 }).refine(s => minutes(s.opening) < minutes(s.closing), 'Closing time must be after opening time.');
 const serviceSchema = z.object({
   id: z.string().min(1).max(80),
@@ -376,7 +417,7 @@ async function route(req: NextRequest, { params }: {
           stylists,
           schedules,
           expenses,
-          settings: settingsDoc || defaultSalonSettings()
+          settings: normalizeSalonSettings(settingsDoc)
         });
       }
 
@@ -605,11 +646,11 @@ async function route(req: NextRequest, { params }: {
 
       if (method === 'POST' && path === 'admin/settings') {
         const v = settingsSchema.parse(await body(req));
-        const settings: SalonSettings = {
+        const settings: SalonSettings = normalizeSalonSettings({
           id: 'salon',
           ...v,
           updatedAt: new Date(Date.now())
-        };
+        });
         await d.settings.updateOne({ id: 'salon' }, { $set: settings }, { upsert: true });
         return json({ settings });
       }

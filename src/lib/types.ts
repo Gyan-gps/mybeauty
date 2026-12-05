@@ -124,6 +124,26 @@ export type Expense = {
   date: string;
   createdAt: Date;
 };
+export type SalonStoryContent = {
+  homeEyebrow: string;
+  homeTitle: string;
+  homeBody: string;
+  homeSignature: string;
+  homeImage: string;
+  aboutEyebrow: string;
+  aboutTitle: string;
+  aboutHeading: string;
+  aboutBody: string;
+  aboutImage: string;
+};
+export type SalonVisitContent = {
+  eyebrow: string;
+  title: string;
+  note: string;
+  locationName: string;
+  mapUrl: string;
+  mapEmbedUrl: string;
+};
 export type SalonSettings = {
   id: 'salon';
   salonName: string;
@@ -133,5 +153,7 @@ export type SalonSettings = {
   opening: string;
   closing: string;
   address: string;
+  story: SalonStoryContent;
+  visit: SalonVisitContent;
   updatedAt: Date;
 };

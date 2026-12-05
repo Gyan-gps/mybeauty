@@ -1,7 +1,7 @@
 import { MongoClient } from 'mongodb';
 import { categories as defaultCategoryNames, salon, SALON_NAME } from './config';
 import { defaultServices, defaultStylist } from './defaults';
-import type { Appointment, Customer, Expense, SalonSettings, Service, ServiceCategory, Stylist, Schedule } from './types';
+import type { Appointment, Customer, Expense, SalonSettings, SalonStoryContent, SalonVisitContent, Service, ServiceCategory, Stylist, Schedule } from './types';
 let clientPromise: Promise<MongoClient> | undefined; let indexes: Promise<unknown> | undefined;
 
 export function defaultCategories(): ServiceCategory[] {
@@ -11,6 +11,32 @@ export function defaultCategories(): ServiceCategory[] {
     name,
     createdAt: new Date(now.getTime() + i)
   }));
+}
+
+export function defaultStoryContent(): SalonStoryContent {
+  return {
+    homeEyebrow: 'More than a salon visit',
+    homeTitle: 'Come as you are.\nLeave *feeling yourself.*',
+    homeBody: 'We believe looking after yourself should feel effortless. A warm welcome, an honest conversation, and care that’s as individual as you are.',
+    homeSignature: 'See you in the chair.',
+    homeImage: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=85',
+    aboutEyebrow: 'The story behind the chair',
+    aboutTitle: 'Personal care.\nIn *every sense.*',
+    aboutHeading: 'A space for *yourself.*',
+    aboutBody: `At ${SALON_NAME}, a visit starts with listening. Whether you’re keeping a look you love or trying something new, our approach is simple: understand what works for you, take care with the details, and help you leave feeling good.\n\nFrom a fresh haircut to a restorative facial, you can bring your favourite services together in one visit. Choose your time online, receive instant confirmation, and pay at the salon.`,
+    aboutImage: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1400&q=85'
+  };
+}
+
+export function defaultVisitContent(): SalonVisitContent {
+  return {
+    eyebrow: 'We’ll save you a seat',
+    title: 'Your next\n*good hair day.*',
+    note: 'Our booking calendar shows current availability, including stylist breaks and days off.',
+    locationName: '',
+    mapUrl: '',
+    mapEmbedUrl: ''
+  };
 }
 
 export function defaultSalonSettings(): SalonSettings {
@@ -23,7 +49,22 @@ export function defaultSalonSettings(): SalonSettings {
     opening: '09:00',
     closing: '20:00',
     address: salon.address || '',
+    story: defaultStoryContent(),
+    visit: defaultVisitContent(),
     updatedAt: new Date(0)
+  };
+}
+
+export function normalizeSalonSettings(doc?: Partial<SalonSettings> | null): SalonSettings {
+  const defaults = defaultSalonSettings();
+  if (!doc) return defaults;
+  return {
+    ...defaults,
+    ...doc,
+    id: 'salon',
+    story: { ...defaults.story, ...(doc.story || {}) },
+    visit: { ...defaults.visit, ...(doc.visit || {}) },
+    updatedAt: doc.updatedAt ? new Date(doc.updatedAt) : defaults.updatedAt
   };
 }
 
@@ -87,7 +128,7 @@ export async function getSalonSettings() {
   try {
     const d = await database();
     const doc = await d.settings.findOne({ id: 'salon' }, { projection: { _id: 0 } });
-    return doc || defaultSalonSettings();
+    return normalizeSalonSettings(doc);
   } catch {
     return defaultSalonSettings();
   }
@@ -106,7 +147,7 @@ export async function catalog() {
       services,
       stylists,
       categories,
-      settings: settingsDoc || defaultSalonSettings(),
+      settings: normalizeSalonSettings(settingsDoc),
       connected: true
     };
   } catch {

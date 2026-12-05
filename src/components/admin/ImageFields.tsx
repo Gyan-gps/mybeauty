@@ -13,17 +13,21 @@ async function readImage(file: File) {
   });
 }
 
-export function StaffImageField({
+export function ContentImageField({
+  label = 'Image',
   value,
-  onChange
+  onChange,
+  allowUrl = false
 }: {
+  label?: string;
   value?: string;
   onChange: (value: string) => void;
+  allowUrl?: boolean;
 }) {
   return <div className="sa-field full">
-    <label>Photo <span className="sa-optional">(optional)</span></label>
+    <label>{label} <span className="sa-optional">(optional)</span></label>
     <div className="sa-image-row">
-      {value ? <img src={value} alt="Staff preview" className="sa-image-preview" /> : null}
+      {value ? <img src={value} alt="" className="sa-image-preview" /> : null}
       <div className="sa-image-actions">
         <label className="sa-btn-light sa-file-label">
           {value ? 'Change photo' : 'Choose photo'}
@@ -46,7 +50,23 @@ export function StaffImageField({
         {value ? <button type="button" className="sa-link-btn" onClick={() => onChange('')}>Remove</button> : null}
       </div>
     </div>
+    {allowUrl ? <input
+      className="sa-image-url"
+      placeholder="Or paste an image URL"
+      value={value?.startsWith('http') ? value : ''}
+      onChange={e => onChange(e.target.value.trim())}
+    /> : null}
   </div>;
+}
+
+export function StaffImageField({
+  value,
+  onChange
+}: {
+  value?: string;
+  onChange: (value: string) => void;
+}) {
+  return <ContentImageField label="Photo" value={value} onChange={onChange} />;
 }
 
 export function ServiceImagesField({

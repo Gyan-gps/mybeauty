@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight, Check, Scissors, Sparkles, Clock3, Leaf } from
 import { SALON_NAME, siteUrl } from '@/lib/config';
 import { catalog } from '@/lib/db';
 import { money } from '@/lib/booking';
+import { RichLines } from '@/lib/content';
 export const dynamic = 'force-dynamic';
 export const metadata = pageMeta(`${SALON_NAME} — Your time to feel good`, 'Thoughtful hair, beard and skin care. Discover your next look and book your salon appointment in a few easy steps.', '/');
 export default async function HomePage() {
@@ -116,18 +117,18 @@ __html: JSON.stringify({
     </section>
     <section className="story-band">
       <div className="story-image">
-        <img
-          src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1000&q=85"
+        {settings.story.homeImage ? <img
+          src={settings.story.homeImage}
           alt="A stylist carefully finishing a client's haircut"
           loading="lazy"
-        />
+        /> : null}
       </div>
       <div className="story-copy">
-        <div className="eyebrow">MORE THAN A SALON VISIT</div>
-        <h2>Come as you are.<br />Leave <em>feeling yourself.</em></h2>
-        <p>We believe looking after yourself should feel effortless. A warm welcome, an honest conversation, and care that’s as individual as you are.</p>
+        {settings.story.homeEyebrow ? <div className="eyebrow">{settings.story.homeEyebrow}</div> : null}
+        <RichLines as="h2" text={settings.story.homeTitle} />
+        <p>{settings.story.homeBody}</p>
         <Link href="/about" className="text-link">A little about us <ArrowUpRight size={17} /></Link>
-        <div className="story-signature">See you in the chair.</div>
+        {settings.story.homeSignature ? <div className="story-signature">{settings.story.homeSignature}</div> : null}
       </div>
     </section>
     <section className="section steps-section">

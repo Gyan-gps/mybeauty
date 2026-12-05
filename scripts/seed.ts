@@ -3,7 +3,7 @@
  * Usage: npm run seed
  * Optional: npm run seed -- --reset  (clears seeded collections first)
  */
-import { database, defaultCategories, defaultSalonSettings } from '../src/lib/db';
+import { database, defaultCategories, defaultSalonSettings, normalizeSalonSettings } from '../src/lib/db';
 import { defaultServices } from '../src/lib/defaults';
 import { localDate, minutes } from '../src/lib/booking';
 import type { Appointment, Customer, Expense, Schedule, Service, Stylist } from '../src/lib/types';
@@ -155,23 +155,23 @@ async function main() {
   }
 
   // Settings
-  await d.settings.updateOne(
-    { id: 'salon' },
-    {
-      $set: {
-        ...defaultSalonSettings(),
-        salonName: 'MyBeauty Salon',
-        ownerName: 'Alexandra Smith',
-        phone: '+919876500000',
-        email: 'hello@mybeauty.in',
-        opening: '09:00',
-        closing: '20:00',
-        address: '12 MG Road, Indiranagar, Bengaluru, Karnataka 560038',
-        updatedAt: now
-      }
+  const settings = normalizeSalonSettings({
+    ...defaultSalonSettings(),
+    salonName: 'MyBeauty Salon',
+    ownerName: 'Alexandra Smith',
+    phone: '+919876500000',
+    email: 'hello@mybeauty.in',
+    opening: '09:00',
+    closing: '20:00',
+    address: '12 MG Road, Indiranagar, Bengaluru, Karnataka 560038',
+    visit: {
+      ...defaultSalonSettings().visit,
+      locationName: 'Indiranagar studio',
+      mapUrl: 'https://maps.google.com/?q=12+MG+Road,+Indiranagar,+Bengaluru'
     },
-    { upsert: true }
-  );
+    updatedAt: now
+  });
+  await d.settings.updateOne({ id: 'salon' }, { $set: settings }, { upsert: true });
 
   // Services
   for (const s of defaultServices) {

@@ -1043,6 +1043,19 @@
   cursor: pointer;
 }
 
+.admin-app .sa-image-url {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.admin-app .sa-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-bottom: 8px;
+}
+
 .admin-app .sa-image-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
